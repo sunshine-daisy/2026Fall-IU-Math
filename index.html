@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b5d70">
+<title>Math Decoder — Camila</title>
+<style>
+:root{--teal:#0b5d70;--teal-dk:#07414f;--teal-lt:#e4f1f4;--sun:#f2b134;--sun-lt:#fdf4e2;
+--ink:#16292e;--mute:#5e767d;--line:#cfe0e4;--bg:#f7fbfc;--white:#fff;
+--red:#c0392b;--red-lt:#fdecec;--grn:#1e7a5a;--grn-lt:#e3f3ed}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 10px 30px}
+header{background:var(--teal);color:#fff;padding:11px 14px;position:sticky;top:0;z-index:20;
+display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:15px;flex:1;letter-spacing:-.2px}
+header .sub{font-size:10.5px;color:#b9dde5;display:block;font-weight:400;margin-top:1px}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:12px;padding:5px 9px;
+border-radius:6px;cursor:pointer;font-weight:600}
+.scr{display:none}.scr.on{display:block}
+.card{background:var(--white);border:1px solid var(--line);border-radius:10px;
+margin:10px 0;overflow:hidden}
+.card h2{margin:0;padding:10px 12px;font-size:13.5px;background:var(--teal-lt);
+color:var(--teal-dk);border-bottom:1px solid var(--line)}
+.bd{padding:11px 12px}
+.bd>:first-child{margin-top:0}.bd>:last-child{margin-bottom:0}
+p{margin:0 0 8px}
+input{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:8px;font-size:17px;
+text-align:center;text-transform:uppercase;letter-spacing:3px;font-weight:700;color:var(--teal-dk)}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:var(--teal);
+color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin:8px 0 0}
+.btn:active{opacity:.85}
+.btn.sec{background:var(--white);color:var(--teal-dk);border:1.5px solid var(--line)}
+.btn.sun{background:var(--sun);color:#53400c}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{background:var(--white);border:1.5px solid var(--line);border-radius:10px;padding:11px 10px;
+cursor:pointer;text-align:left}
+.mode:active{border-color:var(--teal)}
+.mode b{display:block;font-size:13.5px;color:var(--teal-dk);margin-bottom:2px}
+.mode span{font-size:11px;color:var(--mute);line-height:1.3;display:block}
+.units{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.uchip{border:1.5px solid var(--line);background:var(--white);border-radius:7px;padding:6px 9px;
+font-size:12px;cursor:pointer;color:var(--teal-dk);font-weight:600}
+.uchip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bar{height:7px;background:var(--teal-lt);border-radius:4px;overflow:hidden;margin:5px 0 0}
+.bar i{display:block;height:100%;background:var(--grn);border-radius:4px;transition:width .3s}
+.ulist{font-size:12.5px}
+.urow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.urow:last-child{border:0}
+.urow .nm{flex:1;line-height:1.25}
+.urow .nm b{display:block;color:var(--teal-dk);font-size:12.5px}
+.urow .nm span{font-size:10.5px;color:var(--mute)}
+.urow .pc{font-weight:700;color:var(--teal-dk);font-size:13px;width:38px;text-align:right}
+.qmeta{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);
+margin:0 0 7px;font-weight:600}
+.qtxt{font-size:16px;line-height:1.4;margin:0 0 11px;color:var(--ink)}
+.qtxt .en{font-weight:700}
+.gl{display:block;font-size:12.5px;color:var(--mute);font-style:italic;margin-top:4px}
+.opt{display:block;width:100%;text-align:left;padding:11px 12px;margin:0 0 7px;
+background:var(--white);border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;
+cursor:pointer;color:var(--ink);line-height:1.3}
+.opt:active{border-color:var(--teal)}
+.opt.ok{background:var(--grn-lt);border-color:var(--grn);font-weight:700}
+.opt.no{background:var(--red-lt);border-color:var(--red)}
+.opt.dim{opacity:.55}
+.fb{padding:10px 12px;border-radius:0 8px 8px 0;margin:4px 0 0;font-size:13.5px;line-height:1.4}
+.fb.ok{background:var(--grn-lt);border-left:3px solid var(--grn)}
+.fb.no{background:var(--red-lt);border-left:3px solid var(--red)}
+.fb .hd{display:block;margin-bottom:3px;font-weight:700}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
+background:var(--teal-lt);padding:1px 4px;border-radius:4px;color:var(--teal-dk);white-space:nowrap}
+.flip{background:var(--white);border:1.5px solid var(--line);border-radius:12px;
+min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:22px 16px;text-align:center;cursor:pointer;margin:0 0 8px}
+.flip .big{font-size:22px;font-weight:700;color:var(--teal-dk);line-height:1.25}
+.flip .sm{font-size:13px;color:var(--mute);margin-top:9px;line-height:1.4}
+.flip .hint{font-size:10.5px;color:#9ab0b6;margin-top:14px;text-transform:uppercase;letter-spacing:.6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{text-align:center;padding:10px 4px;background:var(--teal-lt);border-radius:9px}
+.stat b{display:block;font-size:24px;color:var(--teal-dk);line-height:1}
+.stat span{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.note{font-size:11.5px;color:var(--mute);line-height:1.35}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--teal-dk);
+color:#fff;padding:9px 15px;border-radius:20px;font-size:12.5px;z-index:50;opacity:0;
+transition:opacity .25s;pointer-events:none;max-width:88%}
+.toast.on{opacity:1}
+.tagr{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.3px;padding:2px 5px;
+border-radius:3px;background:var(--sun-lt);color:#8a6414;vertical-align:middle}
+footer{text-align:center;font-size:10.5px;color:#9ab0b6;padding:14px 0 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="htitle">Math Decoder<span class="sub" id="hsub">Problemas verbales · MATH IU Indy</span></h1>
+  <button class="hbtn" id="hback" style="display:none">Inicio</button>
+</header>
+
+<div class="wrap">
+
+<!-- GATE -->
+<div class="scr on" id="s-gate">
+  <div class="card"><h2>Código de acceso</h2><div class="bd">
+    <p class="note">Escribe tu código de tres letras para guardar tu progreso.</p>
+    <input id="code" maxlength="3" placeholder="___" autocomplete="off">
+    <button class="btn" id="go">Entrar</button>
+    <p class="note" id="gerr" style="color:var(--red);display:none;margin-top:8px">Código no válido.</p>
+  </div></div>
+</div>
+
+<!-- HOME -->
+<div class="scr" id="s-home">
+  <div class="card"><h2 id="greet">Hola</h2><div class="bd">
+    <div class="row2">
+      <div class="stat"><b id="st-done">0</b><span>respondidas</span></div>
+      <div class="stat"><b id="st-pc">0%</b><span>aciertos</span></div>
+    </div>
+    <div class="bar" style="margin-top:9px"><i id="st-bar" style="width:0%"></i></div>
+    <p class="note" style="margin-top:6px" id="st-note">Sin progreso todavía.</p>
+  </div></div>
+
+  <div class="card"><h2>Modos de práctica</h2><div class="bd">
+    <div class="modes">
+      <button class="mode" data-mode="tr"><b>Traductor</b><span>Inglés → expresión matemática</span></button>
+      <button class="mode" data-mode="id"><b>Datos y pregunta</b><span>¿Qué te dan? ¿Qué te piden?</span></button>
+      <button class="mode" data-mode="mcq"><b>Práctica por unidad</b><span>Problemas resueltos paso a paso</span></button>
+      <button class="mode" data-mode="vo"><b>Flashcards</b><span>Vocabulario inglés ↔ español</span></button>
+    </div>
+    <button class="btn sun" id="m-exam">Examen de práctica — 30 preguntas mezcladas</button>
+    <button class="btn sec" id="m-missed">Repasar solo las que fallé (<span id="nmissed">0</span>)</button>
+  </div></div>
+
+  <div class="card"><h2>Dominio por unidad</h2><div class="bd">
+    <div class="ulist" id="ulist"></div>
+  </div></div>
+
+  <div class="card"><h2>Cuenta</h2><div class="bd">
+    <button class="btn sec" id="sync">Guardar progreso en la nube</button>
+    <button class="btn sec" id="reset" style="color:var(--red)">Borrar mi progreso</button>
+    <p class="note" style="margin-top:8px" id="syncnote"></p>
+  </div></div>
+</div>
+
+<!-- QUIZ -->
+<div class="scr" id="s-quiz">
+  <div class="card"><div class="bd">
+    <div class="qmeta"><span id="q-pos">1 / 20</span><span id="q-sc">0 correctas</span></div>
+    <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+  </div></div>
+  <div class="card"><div class="bd">
+    <div class="qtxt" id="q-txt"></div>
+    <div id="q-opts"></div>
+    <div id="q-fb"></div>
+    <button class="btn" id="q-next" style="display:none">Siguiente</button>
+  </div></div>
+</div>
+
+<!-- CARDS -->
+<div class="scr" id="s-cards">
+  <div class="card"><div class="bd">
+    <div class="qmeta"><span id="c-pos">1 / 40</span><span id="c-unit"></span></div>
+    <div class="flip" id="flip">
+      <div class="big" id="c-front"></div>
+      <div class="sm" id="c-back" style="display:none"></div>
+      <div class="hint" id="c-hint">toca para ver</div>
+    </div>
+    <div class="row2">
+      <button class="btn sec" id="c-prev">◀ Anterior</button>
+      <button class="btn" id="c-next">Siguiente ▶</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- RESULTS -->
+<div class="scr" id="s-res">
+  <div class="card"><h2 id="r-head">Resultado</h2><div class="bd">
+    <div class="row2">
+      <div class="stat"><b id="r-pc">0%</b><span>aciertos</span></div>
+      <div class="stat"><b id="r-n">0</b><span>de <span id="r-tot">0</span></span></div>
+    </div>
+    <p class="note" style="margin-top:10px" id="r-msg"></p>
+    <button class="btn" id="r-again">Repetir las que fallé</button>
+    <button class="btn sec" id="r-home">Volver al inicio</button>
+  </div></div>
+  <div class="card" id="r-revcard"><h2>Lo que fallaste</h2><div class="bd" id="r-rev"></div></div>
+</div>
+
+<footer>Math Decoder · sunshine-daisy</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const CFG={
+  // Mismo Apps Script que los demás study tools. Escribe en la misma hoja.
+  // Hoja: "Camila - IU Math - Fall 2026"
+  SCRIPT_URL:"https://script.google.com/macros/s/AKfycbyOOVO168oTyKPjvFWzp96rXhQ1kDiG8-UxkRyZSpXP3p4xVNOiYvUBAeNjjG71BacV6A/exec",
+  TOOL:"MathDecoder",
+  VERSION:"v20261213a",
+  CODES:{CAM:"Camila",LIL:"Lilian",ISA:"Isabela"}
+};
+const UNITS=["Lineales","Funciones","Sistemas","Desigualdades","Polinomios","Radicales","Cuadráticas","Exp y Log"];
+const UROMAN=["I","II","III","IV","V","VI","VII","VIII"];
+
+/* ============ DATA ============ */
+const Q=[
+/* UNIDAD I — Lineales (u:0) */
+{id:101,u:0,t:'tr',q:'<span class="en">"7 less than x"</span>',o:['<span class="m">x &minus; 7</span>','<span class="m">7 &minus; x</span>','<span class="m">7x</span>','<span class="m">x + 7</span>'],a:0,e:'La palabra <b>than</b> voltea el orden. Siempre.'},
+{id:102,u:0,t:'tr',q:'<span class="en">"5 more than twice a number"</span>',o:['<span class="m">2x + 5</span>','<span class="m">2(x + 5)</span>','<span class="m">5x + 2</span>','<span class="m">x + 10</span>'],a:0,e:'<b>twice a number</b> = 2x. Luego <b>5 more</b> = + 5.'},
+{id:103,u:0,t:'tr',q:'<span class="en">"the sum of a number and 12"</span>',o:['<span class="m">x + 12</span>','<span class="m">12 &minus; x</span>','<span class="m">12x</span>','<span class="m">x &minus; 12</span>'],a:0,e:'<b>sum</b> = suma = <span class="m">+</span>'},
+{id:104,u:0,t:'tr',q:'<span class="en">"three times a number, decreased by 4"</span>',o:['<span class="m">3x &minus; 4</span>','<span class="m">3(x &minus; 4)</span>','<span class="m">4 &minus; 3x</span>','<span class="m">x/3 &minus; 4</span>'],a:0,e:'<b>decreased by</b> = disminuido en = <span class="m">&minus;</span>. Sin <i>than</i>, no se voltea.'},
+{id:105,u:0,t:'tr',q:'<span class="en">"9 subtracted from x"</span>',o:['<span class="m">x &minus; 9</span>','<span class="m">9 &minus; x</span>','<span class="m">9x</span>','<span class="m">x/9</span>'],a:0,e:'<b>from</b> también voltea el orden, igual que <i>than</i>.'},
+{id:106,u:0,t:'tr',q:'<span class="en">"x subtracted from 9"</span>',o:['<span class="m">9 &minus; x</span>','<span class="m">x &minus; 9</span>','<span class="m">9x</span>','<span class="m">x + 9</span>'],a:0,e:'Aquí lo que se resta es la x, y se resta <b>de</b> 9.'},
+{id:107,u:0,t:'tr',q:'<span class="en">"the quotient of x and 5"</span>',o:['<span class="m">x &divide; 5</span>','<span class="m">5 &divide; x</span>','<span class="m">5x</span>','<span class="m">x &minus; 5</span>'],a:0,e:'<b>quotient</b> = cociente. En el orden que aparecen.'},
+{id:108,u:0,t:'tr',q:'<span class="en">"twice the sum of a number and 3"</span>',o:['<span class="m">2(x + 3)</span>','<span class="m">2x + 3</span>','<span class="m">x + 6</span>','<span class="m">2x &minus; 3</span>'],a:0,e:'<b>the sum of</b> va primero, entonces va en paréntesis y todo se duplica.'},
+{id:109,u:0,t:'tr',q:'<span class="en">"the difference between x and 8"</span>',o:['<span class="m">x &minus; 8</span>','<span class="m">8 &minus; x</span>','<span class="m">x &divide; 8</span>','<span class="m">x + 8</span>'],a:0,e:'<b>difference between a and b</b> = en el orden que aparecen.'},
+{id:110,u:0,t:'tr',q:'<span class="en">"a number is 15% of 80"</span>',o:['<span class="m">x = 0.15 &times; 80</span>','<span class="m">x = 80 &divide; 0.15</span>','<span class="m">0.15x = 80</span>','<span class="m">x = 15 &times; 80</span>'],a:0,e:'<b>of</b> con porcentaje = multiplicar. <b>is</b> = <span class="m">=</span>'},
+
+{id:111,u:0,t:'id',q:'<span class="en">"Maria bought a jacket for $68 after a 15% discount. What was the original price?"</span><span class="gl">¿Qué te están pidiendo?</span>',o:['El precio <b>antes</b> del descuento','El precio <b>después</b> del descuento','El monto del descuento en dólares','El porcentaje de descuento'],a:0,e:'<b>original price</b> = el precio de antes. Los $68 ya tienen el descuento aplicado porque dice <b>after</b>.'},
+{id:112,u:0,t:'id',q:'<span class="en">"Carlos deposits $1,500 at 6% for 4 years. How much interest will he have earned?"</span><span class="gl">¿Qué te están pidiendo?</span>',o:['Solo lo que gan&oacute; de interés','El total en la cuenta al final','El capital inicial','La tasa de interés'],a:0,e:'<b>interest earned</b> = solo la ganancia. Si pidiera <b>total</b> o <b>balance</b>, sumarías el capital.'},
+{id:113,u:0,t:'id',q:'<span class="en">"A theater sold 180 tickets for a total of $1,610. Adult tickets are $12 and student tickets are $7."</span><span class="gl">¿Cuál de estos NO es un dato del problema?</span>',o:['Cuántos boletos de adulto se vendieron','Que se vendieron 180 boletos','Que el total fue $1,610','Que el boleto de adulto cuesta $12'],a:0,e:'Eso es justamente lo que hay que <b>encontrar</b>, no un dato.'},
+{id:114,u:0,t:'id',q:'<span class="en">"A train leaves at 8 a.m. at 45 mph. A second train leaves at 9 a.m. at 60 mph."</span><span class="gl">¿Qué significa que el segundo sale una hora después?</span>',o:['El primero lleva <span class="m">t + 1</span> horas viajando','Los dos llevan el mismo tiempo','El segundo lleva <span class="m">t + 1</span> horas','Hay que restar una hora al final'],a:0,e:'<b>one hour later</b> = el que salió primero acumula una hora extra de viaje.'},
+{id:115,u:0,t:'id',q:'<span class="en">"Ana walked 3 miles on Monday, 5 on Tuesday, and 4 on Wednesday. Her friend Luis drove to Chicago. What was her average?"</span><span class="gl">¿Qué parte es RUIDO (no sirve)?</span>',o:['Que Luis manejó a Chicago','Las 3 millas del lunes','Las 5 millas del martes','Que pide el promedio'],a:0,e:'Nombres y acciones de otras personas sin números son relleno. Tápalos con el dedo.'},
+{id:116,u:0,t:'id',q:'<span class="en">"How many whole boxes can be filled?"</span><span class="gl">Si tu cálculo da 12.7, ¿qué respondes?</span>',o:['12 cajas','13 cajas','12.7 cajas','Depende del problema'],a:0,e:'<b>how many whole</b> = enteras. No existe 0.7 de caja llena, entonces se redondea hacia <b>abajo</b>.'},
+
+{id:117,u:0,t:'mcq',q:'<span class="en">"A jacket costs $68 after a 15% discount. What was the original price?"</span>',o:['$80.00','$78.20','$58.00','$102.00'],a:0,e:'15% off → pagas 85%. <span class="m">0.85x = 68</span> → <span class="m">x = 80</span>. Nunca restes 15% de 68.'},
+{id:118,u:0,t:'mcq',q:'<span class="en">"A shirt originally priced at $45 is on sale for $36. What is the percent discount?"</span>',o:['20%','9%','25%','80%'],a:0,e:'<span class="m">(45 &minus; 36) &divide; 45 = 9/45 = 0.20</span>'},
+{id:119,u:0,t:'mcq',q:'<span class="en">"40% of the guests ordered the vegetarian meal. That was 92 meals. How many guests were there?"</span>',o:['230','368','37','132'],a:0,e:'<span class="m">0.40x = 92</span> → <span class="m">x = 92 &divide; 0.40 = 230</span>'},
+{id:120,u:0,t:'mcq',q:'<span class="en">"The sum of three consecutive integers is 48. Find them."</span>',o:['15, 16, 17','16, 17, 18','14, 16, 18','15, 17, 19'],a:0,e:'<span class="m">x + (x+1) + (x+2) = 48</span> → <span class="m">3x = 45</span> → <span class="m">x = 15</span>'},
+{id:121,u:0,t:'mcq',q:'<span class="en">"A number is 7 less than twice another number. Their sum is 29. Find both."</span>',o:['12 y 17','11 y 18','13 y 16','9 y 20'],a:0,e:'<span class="m">x + (2x &minus; 7) = 29</span> → <span class="m">3x = 36</span> → <span class="m">x = 12</span>, el otro 17.'},
+{id:122,u:0,t:'mcq',q:'<span class="en">"Two cars leave the same point in opposite directions at 55 and 65 mph. When will they be 240 miles apart?"</span>',o:['2 horas','4 horas','2.4 horas','1.5 horas'],a:0,e:'<b>opposite directions</b> → se suman. <span class="m">120t = 240</span> → <span class="m">t = 2</span>'},
+{id:123,u:0,t:'mcq',q:'<span class="en">"A van leaves at 45 mph. A second van leaves one hour later at 60 mph. How long until it catches up?"</span>',o:['3 horas','1 hora','4 horas','2 horas'],a:0,e:'<span class="m">45(t + 1) = 60t</span> → <span class="m">15t = 45</span> → <span class="m">t = 3</span>'},
+{id:124,u:0,t:'mcq',q:'<span class="en">"One worker finishes a job in 5 hours, another in 3. Working together, how long?"</span>',o:['1.875 horas','8 horas','4 horas','2.5 horas'],a:0,e:'<span class="m">1/5 + 1/3 = 8/15</span> → <span class="m">t = 15/8</span>. Juntos siempre es más rápido que el más rápido solo.'},
+{id:125,u:0,t:'mcq',q:'<span class="en">"One person paints a room in 6 hours, another in 4. How long together?"</span>',o:['2.4 horas','10 horas','5 horas','1.2 horas'],a:0,e:'<span class="m">1/6 + 1/4 = 5/12</span> → <span class="m">t = 12/5 = 2.4</span>'},
+{id:126,u:0,t:'mcq',q:'<span class="en">"If 3 pounds cost $7.50, what do 11 pounds cost?"</span>',o:['$27.50','$22.50','$82.50','$25.00'],a:0,e:'Unitario: <span class="m">7.50 &divide; 3 = 2.50</span> → <span class="m">11 &times; 2.50 = 27.50</span>'},
+{id:127,u:0,t:'mcq',q:'<span class="en">"14 centerpieces take 56 roses. How many roses for 25 centerpieces?"</span>',o:['100','75','112','140'],a:0,e:'<span class="m">56 &divide; 14 = 4</span> por pieza → <span class="m">25 &times; 4 = 100</span>'},
+{id:128,u:0,t:'mcq',q:'<span class="en">"Items cost $18.50 each and the budget is $2,400. At most how many can be bought?"</span>',o:['129','130','144','128'],a:0,e:'<span class="m">2400 &divide; 18.50 = 129.7</span>. <b>At most</b> → redondea hacia <b>abajo</b>.'},
+{id:129,u:0,t:'mcq',q:'<span class="en">"A ticket price goes from $25 to $29. What is the percent increase?"</span>',o:['16%','4%','13.8%','14%'],a:0,e:'<span class="m">(29 &minus; 25) &divide; 25 = 4/25 = 0.16</span>. Se divide entre el valor <b>viejo</b>.'},
+{id:130,u:0,t:'mcq',q:'<span class="en">"The sum of two consecutive odd integers is 56. Find them."</span>',o:['27 y 29','28 y 30','25 y 31','27 y 28'],a:0,e:'Impares consecutivos: <span class="m">x</span> y <span class="m">x + 2</span>. <span class="m">2x + 2 = 56</span> → <span class="m">x = 27</span>'},
+{id:131,u:0,t:'mcq',q:'<span class="en">"$3,200 is invested at 5% simple interest. How long to earn $640?"</span>',o:['4 años','2 años','5 años','8 años'],a:0,e:'<span class="m">I = Prt</span> → <span class="m">640 = 3200(0.05)t</span> → <span class="m">640 = 160t</span> → <span class="m">t = 4</span>'},
+{id:132,u:0,t:'mcq',q:'<span class="en">"Find the simple interest on $2,400 at 4.5% for 3 years."</span>',o:['$324','$108','$2,724','$360'],a:0,e:'<span class="m">I = 2400 &times; 0.045 &times; 3 = 324</span>'},
+{id:133,u:0,t:'mcq',q:'<span class="en">"A number increased by 18 is three times the number. Find it."</span>',o:['9','6','18','4.5'],a:0,e:'<span class="m">x + 18 = 3x</span> → <span class="m">18 = 2x</span> → <span class="m">x = 9</span>'},
+{id:134,u:0,t:'mcq',q:'<span class="en">"An item costs $42.50 plus 8% sales tax. What is the total?"</span>',o:['$45.90','$42.58','$50.50','$39.10'],a:0,e:'<b>plus tax</b> → se suma. <span class="m">42.50 &times; 1.08 = 45.90</span>'},
+
+{id:135,u:0,t:'vo',q:'<span class="en">original price</span>',o:['el precio <b>original</b> — antes del descuento'],a:0,e:'Si el problema dice <b>after a discount</b>, el precio que te dan NO es el original.'},
+{id:136,u:0,t:'vo',q:'<span class="en">consecutive integers</span>',o:['enteros <b>consecutivos</b>'],a:0,e:'Se escriben <span class="m">x</span>, <span class="m">x+1</span>, <span class="m">x+2</span>. Si son pares o impares: <span class="m">x</span>, <span class="m">x+2</span>, <span class="m">x+4</span>.'},
+{id:137,u:0,t:'vo',q:'<span class="en">decreased by / increased by</span>',o:['disminuido en / aumentado en'],a:0,e:'Estas NO voltean el orden. Solo <b>than</b> y <b>from</b> lo hacen.'},
+{id:138,u:0,t:'vo',q:'<span class="en">at this rate</span>',o:['a este ritmo, a esta misma razón'],a:0,e:'Es la señal de que el problema es una <b>proporción</b>.'},
+{id:139,u:0,t:'vo',q:'<span class="en">catch up / overtake</span>',o:['alcanzar'],a:0,e:'Significa que las <b>distancias se igualan</b>: <span class="m">d&#8321; = d&#8322;</span>'},
+{id:140,u:0,t:'vo',q:'<span class="en">working together</span>',o:['trabajando juntos'],a:0,e:'Se suman las <b>tasas</b> (<span class="m">1/a + 1/b</span>), nunca los tiempos.'},
+
+/* UNIDAD II — Funciones (u:1) */
+{id:201,u:1,t:'tr',q:'<span class="en">"a flat fee of $30 plus $12 per hour"</span>',o:['<span class="m">C(x) = 12x + 30</span>','<span class="m">C(x) = 30x + 12</span>','<span class="m">C(x) = 42x</span>','<span class="m">C(x) = 30x &minus; 12</span>'],a:0,e:'<b>flat fee</b> = cuota fija = <b>b</b>. <b>per hour</b> = por hora = <b>m</b>.'},
+{id:202,u:1,t:'tr',q:'<span class="en">"the cost starts at $50 and rises $8 each month"</span>',o:['<span class="m">C(x) = 8x + 50</span>','<span class="m">C(x) = 50x + 8</span>','<span class="m">C(x) = 58x</span>','<span class="m">C(x) = 8x &minus; 50</span>'],a:0,e:'<b>starts at</b> → es la <b>b</b>. <b>each month</b> → es la <b>m</b>.'},
+{id:203,u:1,t:'tr',q:'<span class="en">"evaluate f(3) when f(x) = 2x + 5"</span>',o:['<span class="m">11</span>','<span class="m">13</span>','<span class="m">3</span>','<span class="m">2x + 8</span>'],a:0,e:'<b>evaluate</b> = sustituye. <span class="m">2(3) + 5 = 11</span>'},
+{id:204,u:1,t:'tr',q:'<span class="en">"the y-intercept of y = 4x &minus; 7"</span>',o:['<span class="m">&minus;7</span>','<span class="m">4</span>','<span class="m">7</span>','<span class="m">&minus;4</span>'],a:0,e:'El <b>y-intercept</b> es la <b>b</b>: el valor cuando <span class="m">x = 0</span>.'},
+{id:205,u:1,t:'tr',q:'<span class="en">"the slope of a line parallel to y = 5x + 1"</span>',o:['<span class="m">5</span>','<span class="m">&minus;5</span>','<span class="m">1/5</span>','<span class="m">&minus;1/5</span>'],a:0,e:'<b>Parallel</b> = paralela = <b>misma</b> pendiente.'},
+{id:206,u:1,t:'tr',q:'<span class="en">"the slope of a line perpendicular to y = 2x + 9"</span>',o:['<span class="m">&minus;1/2</span>','<span class="m">2</span>','<span class="m">1/2</span>','<span class="m">&minus;2</span>'],a:0,e:'<b>Perpendicular</b> = recíproca <b>negativa</b>: voltea la fracción y cambia el signo.'},
+{id:207,u:1,t:'tr',q:'<span class="en">"f(x) = x&sup2; &minus; 1, find f(&minus;2)"</span>',o:['<span class="m">3</span>','<span class="m">&minus;5</span>','<span class="m">5</span>','<span class="m">&minus;3</span>'],a:0,e:'<span class="m">(&minus;2)&sup2; = 4</span>, luego <span class="m">4 &minus; 1 = 3</span>. El negativo al cuadrado da positivo.'},
+{id:208,u:1,t:'tr',q:'<span class="en">"for what x does f(x) = 0, if f(x) = 3x &minus; 12"</span>',o:['<span class="m">x = 4</span>','<span class="m">x = &minus;12</span>','<span class="m">x = 12</span>','<span class="m">x = 3</span>'],a:0,e:'Te dan la <b>y</b> (cero) y quieren la <b>x</b>: <span class="m">3x &minus; 12 = 0</span>'},
+{id:209,u:1,t:'tr',q:'<span class="en">"a $25 base charge and $0.10 for every minute"</span>',o:['<span class="m">C(m) = 0.10m + 25</span>','<span class="m">C(m) = 25m + 0.10</span>','<span class="m">C(m) = 25.10m</span>','<span class="m">C(m) = 0.10m &minus; 25</span>'],a:0,e:'<b>base charge</b> → <b>b</b>. <b>for every minute</b> → <b>m</b>.'},
+{id:210,u:1,t:'tr',q:'<span class="en">"the rate of change is 6 per year"</span>',o:['La pendiente es <span class="m">6</span>','El intercepto es <span class="m">6</span>','El dominio es <span class="m">6</span>','La función es <span class="m">y = 6</span>'],a:0,e:'<b>rate of change</b> es otra manera de decir <b>slope</b> (pendiente).'},
+
+{id:211,u:1,t:'id',q:'<span class="en">"A gym charges a $40 one-time fee plus $25 per month."</span><span class="gl">¿Cuál número es la pendiente?</span>',o:['25, porque dice <b>per month</b>','40, porque va primero','65, la suma de los dos','Ninguno de los dos'],a:0,e:'<b>per / each / every</b> siempre marca la pendiente. <b>one-time / flat</b> marca el intercepto.'},
+{id:212,u:1,t:'id',q:'<span class="en">"What does f(0) represent in a cost function?"</span>',o:['El costo inicial, antes de consumir nada','El costo total al final','La pendiente','El número de unidades'],a:0,e:'<span class="m">f(0)</span> es la <b>b</b>: lo que cuesta cuando <span class="m">x = 0</span>.'},
+{id:213,u:1,t:'id',q:'<span class="en">"Find f(5)"</span> vs <span class="en">"For what x is f(x) = 5?"</span><span class="gl">¿En qué se diferencian?</span>',o:['La primera te da la x; la segunda te da la y','Son la misma pregunta','Las dos piden la y','Las dos piden la x'],a:0,e:'Número <b>dentro</b> del paréntesis = es una <b>x</b>. Número <b>después del igual</b> = es una <b>y</b>.'},
+{id:214,u:1,t:'id',q:'<span class="en">"Interpret the slope of C(x) = 15x + 60 in context."</span>',o:['Por cada unidad más, el costo sube $15','El costo total es $15','El costo empieza en $15','Se gastan $60 por unidad'],a:0,e:'<b>Interpret the slope</b> = explica qué pasa cuando x sube 1.'},
+{id:215,u:1,t:'id',q:'<span class="en">"The domain of the function"</span><span class="gl">¿De qué habla?</span>',o:['De los valores que puede tomar la <b>x</b>','De los valores que salen (la y)','De la pendiente','Del punto de corte'],a:0,e:'<b>Domain</b> = dominio = entradas. <b>Range</b> = rango = salidas.'},
+{id:216,u:1,t:'id',q:'<span class="en">"A car worth $24,000 loses $1,500 per year."</span><span class="gl">¿Cómo se escribe?</span>',o:['<span class="m">V(t) = &minus;1500t + 24000</span>','<span class="m">V(t) = 1500t + 24000</span>','<span class="m">V(t) = 24000t &minus; 1500</span>','<span class="m">V(t) = 22500t</span>'],a:0,e:'<b>loses</b> = pierde → la pendiente es <b>negativa</b>.'},
+
+{id:217,u:1,t:'mcq',q:'<span class="en">"A gym charges a $40 one-time fee plus $25 per month. What is the cost after 9 months?"</span>',o:['$265','$225','$585','$360'],a:0,e:'<span class="m">C(x) = 25x + 40</span> → <span class="m">C(9) = 225 + 40 = 265</span>'},
+{id:218,u:1,t:'mcq',q:'<span class="en">"Find the equation of the line through (2, 7) parallel to y = 3x &minus; 1."</span>',o:['<span class="m">y = 3x + 1</span>','<span class="m">y = 3x &minus; 1</span>','<span class="m">y = &minus;1/3 x + 7</span>','<span class="m">y = 2x + 7</span>'],a:0,e:'Paralela → <span class="m">m = 3</span>. <span class="m">7 = 3(2) + b</span> → <span class="m">b = 1</span>'},
+{id:219,u:1,t:'mcq',q:'<span class="en">"Find the line through (4, 1) perpendicular to y = 2x + 3."</span>',o:['<span class="m">y = &minus;&frac12;x + 3</span>','<span class="m">y = 2x &minus; 7</span>','<span class="m">y = &minus;2x + 9</span>','<span class="m">y = &frac12;x &minus; 1</span>'],a:0,e:'Perpendicular → <span class="m">m = &minus;&frac12;</span>. <span class="m">1 = &minus;&frac12;(4) + b</span> → <span class="m">b = 3</span>'},
+{id:220,u:1,t:'mcq',q:'<span class="en">"Find the slope of the line through (1, 3) and (5, 11)."</span>',o:['2','4','8','&frac12;'],a:0,e:'<span class="m">m = (11 &minus; 3) &divide; (5 &minus; 1) = 8/4 = 2</span>'},
+{id:221,u:1,t:'mcq',q:'<span class="en">"A phone plan costs $25 plus $0.10 per minute. What is the cost of 200 minutes?"</span>',o:['$45','$20','$2,525','$50'],a:0,e:'<span class="m">0.10(200) + 25 = 20 + 25 = 45</span>'},
+{id:222,u:1,t:'mcq',q:'<span class="en">"If f(x) = 2x + 5, for what x is f(x) = 23?"</span>',o:['9','51','14','23'],a:0,e:'<span class="m">2x + 5 = 23</span> → <span class="m">2x = 18</span> → <span class="m">x = 9</span>'},
+{id:223,u:1,t:'mcq',q:'<span class="en">"A car worth $24,000 loses $1,500 per year. What is its value after 6 years?"</span>',o:['$15,000','$9,000','$33,000','$18,000'],a:0,e:'<span class="m">24000 &minus; 1500(6) = 24000 &minus; 9000 = 15000</span>'},
+{id:224,u:1,t:'mcq',q:'<span class="en">"Using V(t) = &minus;1500t + 24000, when is the car worth nothing?"</span>',o:['16 años','6 años','24 años','1.5 años'],a:0,e:'<b>worth nothing</b> → <span class="m">V = 0</span>. <span class="m">1500t = 24000</span> → <span class="m">t = 16</span>'},
+{id:225,u:1,t:'mcq',q:'<span class="en">"f(x) = x&sup2; + 3x. Find f(&minus;4)."</span>',o:['4','28','&minus;4','&minus;28'],a:0,e:'<span class="m">16 + (&minus;12) = 4</span>'},
+{id:226,u:1,t:'mcq',q:'<span class="en">"Which point lies on the line y = 3x &minus; 2?"</span>',o:['(2, 4)','(2, 8)','(0, 2)','(1, 2)'],a:0,e:'<span class="m">3(2) &minus; 2 = 4</span> ✓ Sustituye cada punto hasta que uno funcione.'},
+{id:227,u:1,t:'mcq',q:'<span class="en">"What is the y-intercept of 2x + 4y = 12?"</span>',o:['3','12','6','&minus;2'],a:0,e:'Pon <span class="m">x = 0</span>: <span class="m">4y = 12</span> → <span class="m">y = 3</span>'},
+{id:228,u:1,t:'mcq',q:'<span class="en">"What is the x-intercept of 2x + 4y = 12?"</span>',o:['6','3','12','&minus;6'],a:0,e:'Pon <span class="m">y = 0</span>: <span class="m">2x = 12</span> → <span class="m">x = 6</span>'},
+{id:229,u:1,t:'mcq',q:'<span class="en">"A plumber charges $75 for the visit plus $45 per hour. The bill was $255. How many hours?"</span>',o:['4 horas','5.6 horas','3 horas','6 horas'],a:0,e:'<span class="m">45h + 75 = 255</span> → <span class="m">45h = 180</span> → <span class="m">h = 4</span>'},
+{id:230,u:1,t:'mcq',q:'<span class="en">"Which line is parallel to y = &minus;2x + 7?"</span>',o:['<span class="m">y = &minus;2x &minus; 3</span>','<span class="m">y = 2x + 7</span>','<span class="m">y = &frac12;x + 7</span>','<span class="m">y = &minus;&frac12;x</span>'],a:0,e:'Paralelas = misma pendiente. El intercepto puede ser cualquiera.'},
+{id:231,u:1,t:'mcq',q:'<span class="en">"A pool holds 500 gallons and drains 20 gallons per minute. Write the function."</span>',o:['<span class="m">G(t) = &minus;20t + 500</span>','<span class="m">G(t) = 20t + 500</span>','<span class="m">G(t) = 500t &minus; 20</span>','<span class="m">G(t) = 480t</span>'],a:0,e:'<b>drains</b> = se vacía → pendiente negativa.'},
+{id:232,u:1,t:'mcq',q:'<span class="en">"Using G(t) = &minus;20t + 500, when is the pool empty?"</span>',o:['25 minutos','20 minutos','500 minutos','480 minutos'],a:0,e:'<b>empty</b> → <span class="m">G = 0</span> → <span class="m">20t = 500</span> → <span class="m">t = 25</span>'},
+{id:233,u:1,t:'mcq',q:'<span class="en">"What is the slope of a horizontal line?"</span>',o:['0','1','Indefinida','&minus;1'],a:0,e:'Horizontal no sube ni baja → <span class="m">m = 0</span>. La <b>vertical</b> sí tiene pendiente indefinida.'},
+{id:234,u:1,t:'mcq',q:'<span class="en">"A taxi charges $3.50 plus $2 per mile. How far can you go with $20?"</span>',o:['8.25 millas','10 millas','6.5 millas','11.75 millas'],a:0,e:'<span class="m">2m + 3.50 = 20</span> → <span class="m">2m = 16.50</span> → <span class="m">m = 8.25</span>'},
+
+{id:235,u:1,t:'vo',q:'<span class="en">evaluate f(3)</span>',o:['evalúa — <b>sustituye 3 donde haya x</b>'],a:0,e:'El número dentro del paréntesis siempre es una <b>x</b>.'},
+{id:236,u:1,t:'vo',q:'<span class="en">slope / rate of change</span>',o:['pendiente — cuánto cambia y por cada 1 de x'],a:0,e:'La delata: <b>per, each, every, for every</b>.'},
+{id:237,u:1,t:'vo',q:'<span class="en">y-intercept</span>',o:['intercepto en y — el valor cuando <span class="m">x = 0</span>'],a:0,e:'Lo delata: <b>initial, one-time, flat fee, base charge, starts at</b>.'},
+{id:238,u:1,t:'vo',q:'<span class="en">domain / range</span>',o:['dominio (las x que entran) / rango (las y que salen)'],a:0,e:'<b>Domain</b> = lo que puedes meter. <b>Range</b> = lo que sale.'},
+{id:239,u:1,t:'vo',q:'<span class="en">parallel / perpendicular</span>',o:['paralelas (misma m) / perpendiculares (recíproca negativa)'],a:0,e:'Perpendicular: voltea la fracción y cámbiale el signo. <span class="m">3</span> → <span class="m">&minus;1/3</span>'},
+{id:240,u:1,t:'vo',q:'<span class="en">ordered pair</span>',o:['par ordenado <span class="m">(x, y)</span>'],a:0,e:'Siempre x primero. <b>Satisfies the equation</b> = al sustituirlo, la ecuación se cumple.'},
+/* UNIDAD III — Sistemas (u:2) */
+{id:301,u:2,t:'tr',q:'<span class="en">"A theater sold 180 tickets"</span><span class="gl">(primera ecuación)</span>',o:['<span class="m">a + s = 180</span>','<span class="m">12a + 7s = 180</span>','<span class="m">a &minus; s = 180</span>','<span class="m">180a = s</span>'],a:0,e:'Esta cuenta <b>cantidades</b>. La otra ecuación cuenta el <b>dinero</b>.'},
+{id:302,u:2,t:'tr',q:'<span class="en">"Adult tickets are $12, student $7, and total revenue was $1,610"</span>',o:['<span class="m">12a + 7s = 1610</span>','<span class="m">a + s = 1610</span>','<span class="m">19as = 1610</span>','<span class="m">12a &minus; 7s = 1610</span>'],a:0,e:'<b>Revenue</b> = ingreso. Precio &times; cantidad, sumado.'},
+{id:303,u:2,t:'tr',q:'<span class="en">"Find the break-even point"</span>',o:['<span class="m">C = R</span>','<span class="m">C + R = 0</span>','<span class="m">R &minus; C = profit</span>','<span class="m">C = 0</span>'],a:0,e:'<b>Break-even</b> = punto de equilibrio: el costo iguala al ingreso, no hay ganancia ni pérdida.'},
+{id:304,u:2,t:'tr',q:'<span class="en">"$10,000 is split between two accounts"</span>',o:['<span class="m">x + y = 10000</span>','<span class="m">xy = 10000</span>','<span class="m">x &minus; y = 10000</span>','<span class="m">x = 10000y</span>'],a:0,e:'<b>Split between</b> = repartido entre. Las dos partes suman el total.'},
+{id:305,u:2,t:'tr',q:'<span class="en">"10 liters of a 20% acid solution"</span>',o:['<span class="m">0.20(10)</span> litros de ácido puro','<span class="m">20(10)</span>','<span class="m">10 &divide; 0.20</span>','<span class="m">0.20 + 10</span>'],a:0,e:'El porcentaje multiplica a la cantidad para dar el <b>contenido puro</b>.'},
+{id:306,u:2,t:'tr',q:'<span class="en">"twice as many adults as children"</span>',o:['<span class="m">A = 2C</span>','<span class="m">2A = C</span>','<span class="m">A + C = 2</span>','<span class="m">A = C &divide; 2</span>'],a:0,e:'Verifica con números: 10 niños → 20 adultos. <span class="m">20 = 2(10)</span> ✓'},
+{id:307,u:2,t:'tr',q:'<span class="en">"profit"</span>',o:['<span class="m">ingreso &minus; costo</span>','<span class="m">ingreso + costo</span>','<span class="m">costo &minus; ingreso</span>','lo mismo que <span class="m">revenue</span>'],a:0,e:'<b>Profit</b> = ganancia. <b>Revenue</b> = lo que entra, antes de restar gastos.'},
+{id:308,u:2,t:'tr',q:'<span class="en">"The sum of two numbers is 40 and their difference is 6"</span>',o:['<span class="m">x + y = 40</span>, <span class="m">x &minus; y = 6</span>','<span class="m">x + y = 46</span>','<span class="m">xy = 40</span>, <span class="m">x/y = 6</span>','<span class="m">x + y = 6</span>, <span class="m">x &minus; y = 40</span>'],a:0,e:'Dos frases, dos ecuaciones. Es la señal más clara de un sistema.'},
+{id:309,u:2,t:'tr',q:'<span class="en">"how much was invested at each rate"</span>',o:['Piden <b>dos</b> cantidades','Piden una sola cantidad','Piden la tasa de interés','Piden el interés ganado'],a:0,e:'<b>Each</b> = cada uno → siempre dos respuestas. Si das una sola, pierdes puntos.'},
+{id:310,u:2,t:'tr',q:'<span class="en">"to obtain a 30% solution"</span>',o:['El 30% es la concentración <b>final</b>','El 30% es la concentración inicial','El 30% es cuánto agregas','El 30% es el total en litros'],a:0,e:'<b>To obtain / to result in / to end up with</b> siempre marca el resultado final.'},
+
+{id:311,u:2,t:'id',q:'<span class="en">"A theater sold 180 tickets for $1,610. Adult $12, student $7."</span><span class="gl">¿Cuántas ecuaciones necesitas?</span>',o:['Dos: una de cantidades y una de dinero','Una sola','Tres','Ninguna, es resta directa'],a:0,e:'Dos incógnitas → dos ecuaciones. Siempre.'},
+{id:312,u:2,t:'id',q:'<span class="en">"How many liters of 50% must be added to 10 liters of 20% to get 30%?"</span><span class="gl">¿Cuál es el total final?</span>',o:['<span class="m">10 + x</span> litros','<span class="m">10</span> litros','<span class="m">x</span> litros','<span class="m">30</span> litros'],a:0,e:'Agregar líquido <b>aumenta</b> el volumen. Esa es la trampa #1 de mezclas.'},
+{id:313,u:2,t:'id',q:'<span class="en">"Cost is C = 12x + 500."</span><span class="gl">¿Qué representa el 500?</span>',o:['El costo fijo, que no cambia con x','El precio por unidad','El ingreso total','La ganancia'],a:0,e:'<b>Fixed cost</b> = costo fijo = el intercepto (la <b>b</b>). El 12 es el costo por unidad.'},
+{id:314,u:2,t:'id',q:'<span class="en">"At equilibrium, supply equals demand."</span><span class="gl">¿Qué haces?</span>',o:['Igualas las dos ecuaciones y resuelves','Las sumas','Las restas','Las multiplicas'],a:0,e:'<b>Equilibrium</b> = equilibrio. Igual que break-even: poner una expresión igual a la otra.'},
+{id:315,u:2,t:'id',q:'<span class="en">"24 coins, all nickels and dimes, worth $1.90."</span><span class="gl">¿Qué cuenta cada ecuación?</span>',o:['Una cuenta monedas, la otra cuenta centavos','Las dos cuentan monedas','Las dos cuentan dinero','Solo hace falta una'],a:0,e:'Siempre: una ecuación de <b>cantidad</b>, otra de <b>valor</b>. Cuida las unidades (centavos vs dólares).'},
+{id:316,u:2,t:'id',q:'<span class="en">"Break-even came out to 62.5 units."</span><span class="gl">¿Qué respondes?</span>',o:['63 unidades','62 unidades','62.5 unidades','No tiene solución'],a:0,e:'Para <b>cubrir</b> el costo hay que pasarlo. En mínimos se redondea hacia <b>arriba</b>.'},
+
+{id:317,u:2,t:'mcq',q:'<span class="en">"180 tickets sold. Adult $12, student $7. Revenue $1,610. How many of each?"</span>',o:['70 adulto, 110 estudiante','110 adulto, 70 estudiante','90 adulto, 90 estudiante','80 adulto, 100 estudiante'],a:0,e:'<span class="m">12a + 7(180 &minus; a) = 1610</span> → <span class="m">5a = 350</span> → <span class="m">a = 70</span>'},
+{id:318,u:2,t:'mcq',q:'<span class="en">"$10,000 split between 5% and 8%. Total interest $680. How much at each rate?"</span>',o:['$4,000 al 5% y $6,000 al 8%','$6,000 al 5% y $4,000 al 8%','$5,000 y $5,000','$3,000 al 5% y $7,000 al 8%'],a:0,e:'<span class="m">0.05x + 0.08(10000 &minus; x) = 680</span> → <span class="m">&minus;0.03x = &minus;120</span> → <span class="m">x = 4000</span>'},
+{id:319,u:2,t:'mcq',q:'<span class="en">"C = 12x + 500 and R = 20x. Find the break-even number of units."</span>',o:['63 unidades','62 unidades','500 unidades','25 unidades'],a:0,e:'<span class="m">12x + 500 = 20x</span> → <span class="m">8x = 500</span> → <span class="m">x = 62.5</span> → redondea arriba.'},
+{id:320,u:2,t:'mcq',q:'<span class="en">"How many liters of 50% solution must be added to 10 liters of 20% to get 30%?"</span>',o:['5 litros','3 litros','10 litros','2 litros'],a:0,e:'<span class="m">0.20(10) + 0.50x = 0.30(10 + x)</span> → <span class="m">0.2x = 1</span> → <span class="m">x = 5</span>'},
+{id:321,u:2,t:'mcq',q:'<span class="en">"How much pure antifreeze must be added to 6 gallons of 25% to raise it to 40%?"</span>',o:['1.5 galones','2.4 galones','3 galones','0.9 galones'],a:0,e:'<b>Pure</b> = 100% = 1.00. <span class="m">0.25(6) + x = 0.40(6 + x)</span> → <span class="m">0.6x = 0.9</span>'},
+{id:322,u:2,t:'mcq',q:'<span class="en">"The sum of two numbers is 40 and their difference is 6. Find them."</span>',o:['23 y 17','20 y 20','26 y 14','22 y 18'],a:0,e:'Suma las dos ecuaciones: <span class="m">2x = 46</span> → <span class="m">x = 23</span>, <span class="m">y = 17</span>'},
+{id:323,u:2,t:'mcq',q:'<span class="en">"300 tickets sold. VIP $45, general $20. Revenue $9,250. How many VIP?"</span>',o:['130','170','150','120'],a:0,e:'<span class="m">45v + 20(300 &minus; v) = 9250</span> → <span class="m">25v = 3250</span> → <span class="m">v = 130</span>'},
+{id:324,u:2,t:'mcq',q:'<span class="en">"24 coins, nickels and dimes, worth $1.90. How many nickels?"</span>',o:['10','14','12','9'],a:0,e:'<span class="m">5n + 10(24 &minus; n) = 190</span> → <span class="m">&minus;5n = &minus;50</span> → <span class="m">n = 10</span>'},
+{id:325,u:2,t:'mcq',q:'<span class="en">"Solve: 2x + y = 11 and x &minus; y = 1"</span>',o:['<span class="m">(4, 3)</span>','<span class="m">(3, 4)</span>','<span class="m">(5, 1)</span>','<span class="m">(2, 7)</span>'],a:0,e:'Suma las dos: <span class="m">3x = 12</span> → <span class="m">x = 4</span>, <span class="m">y = 3</span>'},
+{id:326,u:2,t:'mcq',q:'<span class="en">"Solve: x + 2y = 10 and 3x &minus; 2y = 6"</span>',o:['<span class="m">(4, 3)</span>','<span class="m">(2, 4)</span>','<span class="m">(6, 2)</span>','<span class="m">(3, 3.5)</span>'],a:0,e:'Suma: <span class="m">4x = 16</span> → <span class="m">x = 4</span>, luego <span class="m">y = 3</span>'},
+{id:327,u:2,t:'mcq',q:'<span class="en">"Does (2, 3) satisfy x + y = 5 and 2x &minus; y = 1?"</span>',o:['Sí, cumple las dos','No cumple ninguna','Solo cumple la primera','Solo cumple la segunda'],a:0,e:'<span class="m">2 + 3 = 5</span> ✓ y <span class="m">4 &minus; 3 = 1</span> ✓ — tiene que cumplir <b>las dos</b>.'},
+{id:328,u:2,t:'mcq',q:'<span class="en">"Supply is S = 2p + 10 and demand is D = 50 &minus; 3p. Find the equilibrium price."</span>',o:['$8','$10','$12','$5'],a:0,e:'<span class="m">2p + 10 = 50 &minus; 3p</span> → <span class="m">5p = 40</span> → <span class="m">p = 8</span>'},
+{id:329,u:2,t:'mcq',q:'<span class="en">"One number is three times another. Their sum is 48. Find them."</span>',o:['12 y 36','16 y 32','10 y 38','14 y 34'],a:0,e:'<span class="m">x + 3x = 48</span> → <span class="m">4x = 48</span> → <span class="m">x = 12</span>'},
+{id:330,u:2,t:'mcq',q:'<span class="en">"Peanuts cost $3/lb and cashews $7/lb. How many pounds of peanuts in a 20 lb mix worth $4.60/lb?"</span>',o:['12 lb','8 lb','10 lb','15 lb'],a:0,e:'<span class="m">3p + 7(20 &minus; p) = 92</span> → <span class="m">&minus;4p = &minus;48</span> → <span class="m">p = 12</span>'},
+{id:331,u:2,t:'mcq',q:'<span class="en">"A rectangle has perimeter 36 and the length is 2 more than the width. Find the width."</span>',o:['8','10','7','9'],a:0,e:'<span class="m">2(w + 2) + 2w = 36</span> → <span class="m">4w = 32</span> → <span class="m">w = 8</span>'},
+{id:332,u:2,t:'mcq',q:'<span class="en">"R = 25x and C = 10x + 450. How many units for a profit of $300?"</span>',o:['50','30','20','75'],a:0,e:'<b>Profit</b> = <span class="m">R &minus; C</span>. <span class="m">25x &minus; 10x &minus; 450 = 300</span> → <span class="m">15x = 750</span>'},
+{id:333,u:2,t:'mcq',q:'<span class="en">"2 adults and 3 children pay $37. 1 adult and 4 children pay $31. Find the adult price."</span>',o:['$11','$9','$5','$13'],a:0,e:'<span class="m">a = 31 &minus; 4c</span> → <span class="m">2(31 &minus; 4c) + 3c = 37</span> → <span class="m">&minus;5c = &minus;25</span> → <span class="m">c = 5</span>, <span class="m">a = 11</span>'},
+{id:334,u:2,t:'mcq',q:'<span class="en">"Solve by elimination: 3x + 2y = 16 and 3x &minus; 2y = 8"</span>',o:['<span class="m">(4, 2)</span>','<span class="m">(2, 5)</span>','<span class="m">(4, &minus;2)</span>','<span class="m">(8, &minus;4)</span>'],a:0,e:'Suma: <span class="m">6x = 24</span> → <span class="m">x = 4</span>, luego <span class="m">y = 2</span>'},
+
+{id:335,u:2,t:'vo',q:'<span class="en">break-even point</span>',o:['punto de equilibrio — <span class="m">costo = ingreso</span>'],a:0,e:'No hay ganancia ni pérdida. Se resuelve igualando las dos expresiones.'},
+{id:336,u:2,t:'vo',q:'<span class="en">revenue</span>',o:['ingreso — el dinero que <b>entra</b>'],a:0,e:'No es lo mismo que <b>profit</b> (ganancia), que ya tiene los costos restados.'},
+{id:337,u:2,t:'vo',q:'<span class="en">fixed cost</span>',o:['costo fijo — no cambia con la cantidad'],a:0,e:'Siempre es el número solo, el que no va con la x. Es la <b>b</b>.'},
+{id:338,u:2,t:'vo',q:'<span class="en">how many of each</span>',o:['cuántos de cada uno — <b>dos</b> respuestas'],a:0,e:'La palabra <b>each</b> es la señal de que piden más de un número.'},
+{id:339,u:2,t:'vo',q:'<span class="en">equilibrium / supply and demand</span>',o:['equilibrio / oferta y demanda'],a:0,e:'Se igualan las dos funciones, igual que en break-even.'},
+{id:340,u:2,t:'vo',q:'<span class="en">pure</span>',o:['puro — significa <b>100%</b>, o sea <span class="m">1.00</span>'],a:0,e:'En mezclas, <b>pure water</b> es 0% de soluto y <b>pure acid</b> es 100%.'},
+
+/* UNIDAD IV — Desigualdades (u:3) */
+{id:401,u:3,t:'tr',q:'<span class="en">"at least 9"</span>',o:['<span class="m">x &ge; 9</span>','<span class="m">x &gt; 9</span>','<span class="m">x &le; 9</span>','<span class="m">x &lt; 9</span>'],a:0,e:'<b>At least</b> = por lo menos. El 9 <b>sí</b> está incluido.'},
+{id:402,u:3,t:'tr',q:'<span class="en">"at most 9"</span>',o:['<span class="m">x &le; 9</span>','<span class="m">x &lt; 9</span>','<span class="m">x &ge; 9</span>','<span class="m">x &gt; 9</span>'],a:0,e:'<b>At most</b> = como máximo. El 9 también entra.'},
+{id:403,u:3,t:'tr',q:'<span class="en">"no more than 9"</span>',o:['<span class="m">x &le; 9</span>','<span class="m">x &lt; 9</span>','<span class="m">x &ge; 9</span>','<span class="m">x &gt; 9</span>'],a:0,e:'Es lo mismo que <b>at most</b>. La negación confunde pero el 9 sí cuenta.'},
+{id:404,u:3,t:'tr',q:'<span class="en">"no fewer than 9"</span>',o:['<span class="m">x &ge; 9</span>','<span class="m">x &le; 9</span>','<span class="m">x &gt; 9</span>','<span class="m">x &lt; 9</span>'],a:0,e:'Igual que <b>at least</b>.'},
+{id:405,u:3,t:'tr',q:'<span class="en">"x is less than 9"</span>',o:['<span class="m">x &lt; 9</span>','<span class="m">x &minus; 9</span>','<span class="m">9 &minus; x</span>','<span class="m">x &le; 9</span>'],a:0,e:'Hay un <b>is</b> antes → es desigualdad, no resta. Esa es la prueba del <i>is</i>.'},
+{id:406,u:3,t:'tr',q:'<span class="en">"9 less than x"</span>',o:['<span class="m">x &minus; 9</span>','<span class="m">x &lt; 9</span>','<span class="m">9 &minus; x</span>','<span class="m">x &gt; 9</span>'],a:0,e:'Hay un <b>número</b> antes → es resta. Compara con la pregunta anterior.'},
+{id:407,u:3,t:'tr',q:'<span class="en">"between 3 and 9, inclusive"</span>',o:['<span class="m">[3, 9]</span>','<span class="m">(3, 9)</span>','<span class="m">(3, 9]</span>','<span class="m">[3, 9)</span>'],a:0,e:'<b>Inclusive</b> = incluido → corchetes en los dos lados.'},
+{id:408,u:3,t:'tr',q:'<span class="en">"x is at least 5"</span><span class="gl">en notación de intervalo</span>',o:['<span class="m">[5, &infin;)</span>','<span class="m">(5, &infin;)</span>','<span class="m">(&minus;&infin;, 5]</span>','<span class="m">[5, &infin;]</span>'],a:0,e:'El 5 entra → corchete. El infinito <b>nunca</b> lleva corchete.'},
+{id:409,u:3,t:'tr',q:'<span class="en">"a maximum of 50 people"</span>',o:['<span class="m">p &le; 50</span>','<span class="m">p &ge; 50</span>','<span class="m">p = 50</span>','<span class="m">p &lt; 50</span>'],a:0,e:'<b>Maximum</b> = tope. Se puede llegar a 50, no pasarlo.'},
+{id:410,u:3,t:'tr',q:'<span class="en">"x &lt; 2 or x &ge; 7"</span>',o:['<span class="m">(&minus;&infin;, 2) &cup; [7, &infin;)</span>','<span class="m">(2, 7)</span>','<span class="m">[2, 7]</span>','<span class="m">(&minus;&infin;, 7]</span>'],a:0,e:'<b>Or</b> = unión → dos pedazos separados con <span class="m">&cup;</span>.'},
+
+{id:411,u:3,t:'id',q:'Si divides los dos lados entre <span class="m">&minus;2</span>, ¿qué pasa con el símbolo?',o:['Se voltea','Se queda igual','Desaparece','Se convierte en igual'],a:0,e:'Solo al <b>multiplicar o dividir</b> entre negativo. Sumar o restar no voltea nada.'},
+{id:412,u:3,t:'id',q:'<span class="en">"At most how many items can you buy with $240?"</span><span class="gl">Si da 12.97, ¿qué respondes?</span>',o:['12','13','12.97','No se puede saber'],a:0,e:'Es un <b>máximo</b> con presupuesto → redondea hacia <b>abajo</b>. 13 pasaría del dinero.'},
+{id:413,u:3,t:'id',q:'<span class="en">"She must score at least 85 to pass."</span><span class="gl">Si saca exactamente 85, ¿pasa?</span>',o:['Sí, porque <b>at least</b> incluye el 85','No, necesita más de 85','Depende del profesor','No se puede saber'],a:0,e:'<b>At least</b> = <span class="m">&ge;</span>. El número sí cuenta.'},
+{id:414,u:3,t:'id',q:'¿Cuándo se usa <span class="m">&cup;</span> en notación de intervalos?',o:['Cuando la respuesta tiene <b>dos pedazos</b> separados (or)','Siempre','Cuando hay infinito','Cuando la desigualdad es estricta'],a:0,e:'<b>And</b> normalmente da un solo intervalo. <b>Or</b> da dos pedazos unidos con <span class="m">&cup;</span>.'},
+{id:415,u:3,t:'id',q:'<span class="en">"The elevator holds a maximum of 2,000 pounds."</span><span class="gl">¿Qué símbolo?</span>',o:['<span class="m">&le;</span>','<span class="m">&ge;</span>','<span class="m">&lt;</span>','<span class="m">=</span>'],a:0,e:'<b>Holds a maximum of</b> → se puede llegar al tope exacto.'},
+{id:416,u:3,t:'id',q:'<span class="en">"He needs at least $500 to cover the cost."</span><span class="gl">Si da 499.4, ¿qué respondes?</span>',o:['500 — en mínimos se redondea hacia arriba','499','499.4','No alcanza'],a:0,e:'Para <b>cubrir</b> algo hay que llegar o pasar. Mínimo → hacia <b>arriba</b>.'},
+
+{id:417,u:3,t:'mcq',q:'<span class="en">"Scores are 72, 85, 78. What is needed on the fourth test for an average of at least 80?"</span>',o:['85 o más','80 o más','78 o más','90 o más'],a:0,e:'<span class="m">(235 + x) &divide; 4 &ge; 80</span> → <span class="m">235 + x &ge; 320</span> → <span class="m">x &ge; 85</span>'},
+{id:418,u:3,t:'mcq',q:'<span class="en">"At most how many $18.50 items can be bought with $240?"</span>',o:['12','13','12.97','14'],a:0,e:'<span class="m">18.50x &le; 240</span> → <span class="m">x &le; 12.97</span> → redondea abajo.'},
+{id:419,u:3,t:'mcq',q:'<span class="en">"Solve: &minus;2x &lt; 10"</span>',o:['<span class="m">x &gt; &minus;5</span>','<span class="m">x &lt; &minus;5</span>','<span class="m">x &gt; 5</span>','<span class="m">x &lt; 5</span>'],a:0,e:'Dividir entre <span class="m">&minus;2</span> <b>voltea</b> el símbolo.'},
+{id:420,u:3,t:'mcq',q:'<span class="en">"Solve: 3x &minus; 7 &le; 14"</span>',o:['<span class="m">x &le; 7</span>','<span class="m">x &ge; 7</span>','<span class="m">x &le; 21</span>','<span class="m">x &le; 2.33</span>'],a:0,e:'<span class="m">3x &le; 21</span> → <span class="m">x &le; 7</span>. Dividir entre positivo no voltea nada.'},
+{id:421,u:3,t:'mcq',q:'<span class="en">"Write x &ge; 5 in interval notation."</span>',o:['<span class="m">[5, &infin;)</span>','<span class="m">(5, &infin;)</span>','<span class="m">[5, &infin;]</span>','<span class="m">(&minus;&infin;, 5]</span>'],a:0,e:'Corchete en el 5 porque sí entra; paréntesis en el infinito siempre.'},
+{id:422,u:3,t:'mcq',q:'<span class="en">"Write &minus;3 &lt; x &le; 4 in interval notation."</span>',o:['<span class="m">(&minus;3, 4]</span>','<span class="m">[&minus;3, 4)</span>','<span class="m">(&minus;3, 4)</span>','<span class="m">[&minus;3, 4]</span>'],a:0,e:'Cada extremo lleva su propio símbolo: <span class="m">&lt;</span> → paréntesis, <span class="m">&le;</span> → corchete.'},
+{id:423,u:3,t:'mcq',q:'<span class="en">"Solve: 5 &minus; 2x &gt; 11"</span>',o:['<span class="m">x &lt; &minus;3</span>','<span class="m">x &gt; &minus;3</span>','<span class="m">x &lt; 3</span>','<span class="m">x &gt; 8</span>'],a:0,e:'<span class="m">&minus;2x &gt; 6</span> → al dividir entre <span class="m">&minus;2</span> se voltea: <span class="m">x &lt; &minus;3</span>'},
+{id:424,u:3,t:'mcq',q:'<span class="en">"Solve: 2 &le; x + 3 &lt; 8"</span>',o:['<span class="m">&minus;1 &le; x &lt; 5</span>','<span class="m">5 &le; x &lt; 11</span>','<span class="m">&minus;1 &lt; x &le; 5</span>','<span class="m">2 &le; x &lt; 5</span>'],a:0,e:'Resta 3 en <b>las tres</b> partes. Los símbolos se mantienen.'},
+{id:425,u:3,t:'mcq',q:'<span class="en">"A plan costs $25 plus $0.10 per minute. The budget is $40. How many minutes at most?"</span>',o:['150','400','65','250'],a:0,e:'<span class="m">0.10m + 25 &le; 40</span> → <span class="m">0.10m &le; 15</span> → <span class="m">m &le; 150</span>'},
+{id:426,u:3,t:'mcq',q:'<span class="en">"An elevator holds 2,000 lb. The operator weighs 180. Boxes weigh 60 lb each. How many boxes?"</span>',o:['30','31','33','29'],a:0,e:'<span class="m">60b &le; 1820</span> → <span class="m">b &le; 30.3</span> → redondea abajo.'},
+{id:427,u:3,t:'mcq',q:'<span class="en">"Which inequality means no more than 7?"</span>',o:['<span class="m">x &le; 7</span>','<span class="m">x &lt; 7</span>','<span class="m">x &ge; 7</span>','<span class="m">x &gt; 7</span>'],a:0,e:'La negación no cambia que el 7 esté incluido.'},
+{id:428,u:3,t:'mcq',q:'<span class="en">"Solve: &minus;x/3 &ge; 2"</span>',o:['<span class="m">x &le; &minus;6</span>','<span class="m">x &ge; &minus;6</span>','<span class="m">x &le; 6</span>','<span class="m">x &ge; 6</span>'],a:0,e:'Multiplica por <span class="m">&minus;3</span> → se voltea el símbolo.'},
+{id:429,u:3,t:'mcq',q:'<span class="en">"A salesperson earns $1,200 plus 5% of sales. What sales are needed to earn at least $2,000?"</span>',o:['$16,000','$8,000','$40,000','$4,000'],a:0,e:'<span class="m">0.05s &ge; 800</span> → <span class="m">s &ge; 16000</span>'},
+{id:430,u:3,t:'mcq',q:'<span class="en">"Solve: 4(x &minus; 2) &lt; 2x + 6"</span>',o:['<span class="m">x &lt; 7</span>','<span class="m">x &gt; 7</span>','<span class="m">x &lt; 2</span>','<span class="m">x &lt; 14</span>'],a:0,e:'<span class="m">4x &minus; 8 &lt; 2x + 6</span> → <span class="m">2x &lt; 14</span>'},
+{id:431,u:3,t:'mcq',q:'<span class="en">"A rectangle has width 6 and perimeter at most 40. What is the greatest length?"</span>',o:['14','17','20','34'],a:0,e:'<span class="m">2L + 12 &le; 40</span> → <span class="m">2L &le; 28</span> → <span class="m">L &le; 14</span>'},
+{id:432,u:3,t:'mcq',q:'<span class="en">"A taxi charges $3 plus $2 per mile. With at most $20, how far can you go?"</span>',o:['8.5 millas','10 millas','11.5 millas','8 millas'],a:0,e:'<span class="m">2m + 3 &le; 20</span> → <span class="m">m &le; 8.5</span>. Las millas sí admiten decimales.'},
+{id:433,u:3,t:'mcq',q:'<span class="en">"Write the solution of x &gt; 2 and x &le; 6 in interval notation."</span>',o:['<span class="m">(2, 6]</span>','<span class="m">[2, 6)</span>','<span class="m">(2, 6)</span>','<span class="m">(&minus;&infin;, 6]</span>'],a:0,e:'<b>And</b> = las dos a la vez → un solo intervalo entre los dos números.'},
+{id:434,u:3,t:'mcq',q:'<span class="en">"Solve: 7 &minus; 3x &le; 1"</span>',o:['<span class="m">x &ge; 2</span>','<span class="m">x &le; 2</span>','<span class="m">x &ge; &minus;2</span>','<span class="m">x &le; &minus;2</span>'],a:0,e:'<span class="m">&minus;3x &le; &minus;6</span> → dividir entre <span class="m">&minus;3</span> voltea: <span class="m">x &ge; 2</span>'},
+
+{id:435,u:3,t:'vo',q:'<span class="en">at least / at most</span>',o:['por lo menos (<span class="m">&ge;</span>) / como máximo (<span class="m">&le;</span>)'],a:0,e:'En los dos casos el número <b>sí</b> está incluido.'},
+{id:436,u:3,t:'vo',q:'<span class="en">inclusive</span>',o:['incluido — usa corchetes <span class="m">[ ]</span>'],a:0,e:'<b>Between 3 and 9 inclusive</b> = <span class="m">[3, 9]</span>. Sin <b>inclusive</b> = <span class="m">(3, 9)</span>.'},
+{id:437,u:3,t:'vo',q:'<span class="en">compound inequality</span>',o:['desigualdad compuesta — dos condiciones'],a:0,e:'<b>And</b> → intersección, un intervalo. <b>Or</b> → unión, dos pedazos.'},
+{id:438,u:3,t:'vo',q:'<span class="en">maximum / minimum</span>',o:['máximo (tope) / mínimo (piso)'],a:0,e:'Máximo → redondea hacia <b>abajo</b>. Mínimo → hacia <b>arriba</b>.'},
+{id:439,u:3,t:'vo',q:'<span class="en">no more than / no less than</span>',o:['no más de (<span class="m">&le;</span>) / no menos de (<span class="m">&ge;</span>)'],a:0,e:'La negación suena a lo contrario pero el número siempre está incluido.'},
+{id:440,u:3,t:'vo',q:'<span class="en">interval notation</span>',o:['notación de intervalos — <span class="m">[ ]</span> incluye, <span class="m">( )</span> excluye'],a:0,e:'El infinito <span class="m">&infin;</span> siempre lleva paréntesis, nunca corchete.'},
+/* UNIDAD V — Polinomios y factorización (u:4) */
+{id:501,u:4,t:'tr',q:'<span class="en">"the product of two consecutive integers"</span>',o:['<span class="m">x(x + 1)</span>','<span class="m">x + (x + 1)</span>','<span class="m">2x + 1</span>','<span class="m">x(x + 2)</span>'],a:0,e:'<b>Product</b> = producto = multiplicar. <b>Consecutive</b> = seguidos.'},
+{id:502,u:4,t:'tr',q:'<span class="en">"the length is 3 more than the width"</span>',o:['<span class="m">L = w + 3</span>','<span class="m">L = 3w</span>','<span class="m">w = L + 3</span>','<span class="m">L = 3 &minus; w</span>'],a:0,e:'Lo que va <b>antes</b> del <i>is</i> es lo que estás definiendo.'},
+{id:503,u:4,t:'tr',q:'<span class="en">"the area of a rectangle"</span>',o:['<span class="m">largo &times; ancho</span>','<span class="m">2L + 2w</span>','<span class="m">L + w</span>','<span class="m">L &minus; w</span>'],a:0,e:'<b>Area</b> = área (multiplicar). <b>Perimeter</b> = perímetro (sumar los lados).'},
+{id:504,u:4,t:'tr',q:'<span class="en">"two consecutive even integers"</span>',o:['<span class="m">x</span> y <span class="m">x + 2</span>','<span class="m">x</span> y <span class="m">x + 1</span>','<span class="m">2x</span> y <span class="m">2x + 1</span>','<span class="m">x</span> y <span class="m">2x</span>'],a:0,e:'Pares o impares consecutivos van de <b>2 en 2</b>.'},
+{id:505,u:4,t:'tr',q:'<span class="en">"solve by factoring"</span>',o:['Pasa todo a un lado para dejar <span class="m">= 0</span> y factoriza','Despeja la x directamente','Usa la fórmula cuadrática','Grafica la función'],a:0,e:'Sin el <span class="m">= 0</span>, la propiedad del producto cero no sirve.'},
+{id:506,u:4,t:'tr',q:'<span class="en">"find the dimensions"</span>',o:['Piden <b>dos</b> números (largo y ancho)','Piden solo el área','Piden el perímetro','Piden un solo número'],a:0,e:'<b>Dimensions</b> = dimensiones, en plural. Siempre más de un número.'},
+{id:507,u:4,t:'tr',q:'<span class="en">"the square of a number, decreased by 9"</span>',o:['<span class="m">x&sup2; &minus; 9</span>','<span class="m">(x &minus; 9)&sup2;</span>','<span class="m">9 &minus; x&sup2;</span>','<span class="m">2x &minus; 9</span>'],a:0,e:'<b>The square of a number</b> = <span class="m">x&sup2;</span>. Sin <i>than</i>, no se voltea.'},
+{id:508,u:4,t:'tr',q:'<span class="en">"difference of squares"</span>',o:['<span class="m">a&sup2; &minus; b&sup2; = (a + b)(a &minus; b)</span>','<span class="m">(a &minus; b)&sup2;</span>','<span class="m">a&sup2; + b&sup2;</span>','<span class="m">a&sup2; &minus; 2ab + b&sup2;</span>'],a:0,e:'Diferencia de cuadrados. Es el patrón más fácil de reconocer en el examen.'},
+{id:509,u:4,t:'tr',q:'<span class="en">"greatest common factor"</span>',o:['El factor común más grande — sácalo <b>primero</b>','El número más grande del polinomio','El exponente mayor','La raíz'],a:0,e:'<b>GCF</b>. Siempre es el primer paso antes de factorizar cualquier otra cosa.'},
+{id:510,u:4,t:'tr',q:'<span class="en">"positive integer"</span>',o:['Entero positivo — descarta las respuestas negativas','Cualquier entero','Solo números pares','Cualquier número'],a:0,e:'Esa palabra te dice cuál de las dos soluciones tachar.'},
+
+{id:511,u:4,t:'id',q:'Resolviendo un área te salen <span class="m">w = &minus;8</span> y <span class="m">w = 5</span>. ¿Qué haces?',o:['Descartas el &minus;8: un ancho no puede ser negativo','Das las dos respuestas','Sumas las dos','Descartas el 5'],a:0,e:'En área, tiempo, edad o cantidad de objetos, la respuesta negativa <b>no tiene sentido físico</b>.'},
+{id:512,u:4,t:'id',q:'¿Por qué hay que dejar la ecuación igualada a <span class="m">0</span> antes de factorizar?',o:['Porque la propiedad del producto cero solo funciona con cero','Porque se ve más ordenado','Porque lo pide el profesor','No hace falta'],a:0,e:'<span class="m">A &times; B = 0</span> obliga a que A o B sea cero. Con cualquier otro número no se puede concluir nada.'},
+{id:513,u:4,t:'id',q:'<span class="en">"The product of two consecutive positive integers is 72."</span><span class="gl">¿Cómo se plantea?</span>',o:['<span class="m">x(x + 1) = 72</span>','<span class="m">x + (x + 1) = 72</span>','<span class="m">2x + 1 = 72</span>','<span class="m">x&sup2; = 72</span>'],a:0,e:'<b>Product</b> = multiplicación, no suma. Es el error más común de este tipo.'},
+{id:514,u:4,t:'id',q:'<span class="en">"perimeter"</span> vs <span class="en">"area"</span><span class="gl">¿Cuál lleva a una cuadrática?</span>',o:['El área, porque se multiplican los lados','El perímetro','Los dos','Ninguno'],a:0,e:'El perímetro suma (lineal). El área multiplica (cuadrática).'},
+{id:515,u:4,t:'id',q:'<span class="en">"Factor completely"</span><span class="gl">¿Qué haces primero?</span>',o:['Sacar el factor común (GCF)','Buscar la diferencia de cuadrados','Usar la fórmula cuadrática','Dividir entre x'],a:0,e:'<b>Completely</b> = completamente. Si no sacas el GCF primero, la factorización queda incompleta.'},
+{id:516,u:4,t:'id',q:'<span class="en">"How many seconds until it lands?"</span><span class="gl">Si salen <span class="m">t = &minus;1</span> y <span class="m">t = 4</span>:</span>',o:['La respuesta es 4 segundos','La respuesta es &minus;1','Las dos sirven','Se suman'],a:0,e:'El tiempo no puede ser negativo. Descarta y explica por qué si hay espacio — da puntos.'},
+
+{id:517,u:4,t:'mcq',q:'<span class="en">"The length of a rectangle is 3 more than its width. The area is 40. Find the dimensions."</span>',o:['5 por 8','4 por 10','2 por 20','6 por 7'],a:0,e:'<span class="m">w(w + 3) = 40</span> → <span class="m">(w + 8)(w &minus; 5) = 0</span> → <span class="m">w = 5</span>, largo 8.'},
+{id:518,u:4,t:'mcq',q:'<span class="en">"The product of two consecutive positive integers is 72. Find them."</span>',o:['8 y 9','6 y 12','7 y 10','8 y 10'],a:0,e:'<span class="m">x&sup2; + x &minus; 72 = 0</span> → <span class="m">(x + 9)(x &minus; 8) = 0</span> → <span class="m">x = 8</span>'},
+{id:519,u:4,t:'mcq',q:'<span class="en">"Factor: x&sup2; + 5x + 6"</span>',o:['<span class="m">(x + 2)(x + 3)</span>','<span class="m">(x + 1)(x + 6)</span>','<span class="m">(x &minus; 2)(x &minus; 3)</span>','<span class="m">(x + 5)(x + 1)</span>'],a:0,e:'Busca dos números que <b>multipliquen 6</b> y <b>sumen 5</b>: 2 y 3.'},
+{id:520,u:4,t:'mcq',q:'<span class="en">"Factor: x&sup2; &minus; 9"</span>',o:['<span class="m">(x + 3)(x &minus; 3)</span>','<span class="m">(x &minus; 3)&sup2;</span>','<span class="m">(x + 9)(x &minus; 1)</span>','No se puede factorizar'],a:0,e:'Diferencia de cuadrados: <span class="m">a&sup2; &minus; b&sup2; = (a + b)(a &minus; b)</span>'},
+{id:521,u:4,t:'mcq',q:'<span class="en">"Solve: (x &minus; 4)(x + 2) = 0"</span>',o:['<span class="m">x = 4</span> o <span class="m">x = &minus;2</span>','<span class="m">x = &minus;4</span> o <span class="m">x = 2</span>','<span class="m">x = 8</span>','<span class="m">x = 2</span>'],a:0,e:'Cada paréntesis se iguala a cero por separado. Cambia el signo.'},
+{id:522,u:4,t:'mcq',q:'<span class="en">"Solve: x&sup2; &minus; 5x = 0"</span>',o:['<span class="m">x = 0</span> o <span class="m">x = 5</span>','<span class="m">x = 5</span>','<span class="m">x = &minus;5</span>','<span class="m">x = 0</span>'],a:0,e:'Saca el GCF: <span class="m">x(x &minus; 5) = 0</span>. No dividas entre x — perderías la solución <span class="m">x = 0</span>.'},
+{id:523,u:4,t:'mcq',q:'<span class="en">"Solve: x&sup2; + 7x + 12 = 0"</span>',o:['<span class="m">x = &minus;3</span> o <span class="m">x = &minus;4</span>','<span class="m">x = 3</span> o <span class="m">x = 4</span>','<span class="m">x = &minus;12</span>','<span class="m">x = &minus;7</span>'],a:0,e:'<span class="m">(x + 3)(x + 4) = 0</span>'},
+{id:524,u:4,t:'mcq',q:'<span class="en">"Solve: x&sup2; &minus; x &minus; 12 = 0"</span>',o:['<span class="m">x = 4</span> o <span class="m">x = &minus;3</span>','<span class="m">x = &minus;4</span> o <span class="m">x = 3</span>','<span class="m">x = 12</span>','<span class="m">x = 6</span> o <span class="m">x = &minus;2</span>'],a:0,e:'Dos números que multipliquen <span class="m">&minus;12</span> y sumen <span class="m">&minus;1</span>: <span class="m">&minus;4</span> y 3.'},
+{id:525,u:4,t:'mcq',q:'<span class="en">"The product of two consecutive even integers is 48. Find them."</span>',o:['6 y 8','4 y 12','2 y 24','6 y 9'],a:0,e:'<span class="m">x(x + 2) = 48</span> → <span class="m">(x + 8)(x &minus; 6) = 0</span> → <span class="m">x = 6</span>'},
+{id:526,u:4,t:'mcq',q:'<span class="en">"The area of a square is 81. Find the side."</span>',o:['9','81','40.5','18'],a:0,e:'<span class="m">s&sup2; = 81</span> → <span class="m">s = 9</span>. El <span class="m">&minus;9</span> se descarta porque es una longitud.'},
+{id:527,u:4,t:'mcq',q:'<span class="en">"Multiply: (x + 3)(x &minus; 5)"</span>',o:['<span class="m">x&sup2; &minus; 2x &minus; 15</span>','<span class="m">x&sup2; + 2x &minus; 15</span>','<span class="m">x&sup2; &minus; 15</span>','<span class="m">x&sup2; &minus; 8x &minus; 15</span>'],a:0,e:'FOIL: <span class="m">x&sup2; &minus; 5x + 3x &minus; 15</span>'},
+{id:528,u:4,t:'mcq',q:'<span class="en">"Add: (3x&sup2; + 2x &minus; 1) + (x&sup2; &minus; 5x + 4)"</span>',o:['<span class="m">4x&sup2; &minus; 3x + 3</span>','<span class="m">4x&sup2; + 7x + 3</span>','<span class="m">3x&sup2; &minus; 3x + 3</span>','<span class="m">4x&sup2; &minus; 3x &minus; 3</span>'],a:0,e:'Suma solo los términos semejantes, uno por uno.'},
+{id:529,u:4,t:'mcq',q:'<span class="en">"Factor: 6x&sup2; + 9x"</span>',o:['<span class="m">3x(2x + 3)</span>','<span class="m">3(2x&sup2; + 3x)</span>','<span class="m">x(6x + 9)</span>','<span class="m">6x(x + 9)</span>'],a:0,e:'El GCF completo es <span class="m">3x</span>, no solo 3 ni solo x.'},
+{id:530,u:4,t:'mcq',q:'<span class="en">"Factor: x&sup2; &minus; 16"</span>',o:['<span class="m">(x + 4)(x &minus; 4)</span>','<span class="m">(x &minus; 4)&sup2;</span>','<span class="m">(x + 8)(x &minus; 2)</span>','<span class="m">(x + 16)(x &minus; 1)</span>'],a:0,e:'Diferencia de cuadrados otra vez. <span class="m">16 = 4&sup2;</span>'},
+{id:531,u:4,t:'mcq',q:'<span class="en">"Two positive numbers differ by 3 and their product is 54. Find them."</span>',o:['6 y 9','5 y 8','4 y 7','2 y 27'],a:0,e:'<span class="m">x(x + 3) = 54</span> → <span class="m">(x + 9)(x &minus; 6) = 0</span> → <span class="m">x = 6</span>'},
+{id:532,u:4,t:'mcq',q:'<span class="en">"The sum of the squares of two consecutive integers is 85. Find them."</span>',o:['6 y 7','5 y 8','4 y 9','8 y 9'],a:0,e:'<span class="m">x&sup2; + (x+1)&sup2; = 85</span> → <span class="m">x&sup2; + x &minus; 42 = 0</span> → <span class="m">(x + 7)(x &minus; 6)</span>'},
+{id:533,u:4,t:'mcq',q:'<span class="en">"A garden is 4 feet longer than it is wide and covers 96 square feet. Find the width."</span>',o:['8 pies','12 pies','6 pies','10 pies'],a:0,e:'<span class="m">w(w + 4) = 96</span> → <span class="m">(w + 12)(w &minus; 8) = 0</span> → <span class="m">w = 8</span>'},
+{id:534,u:4,t:'mcq',q:'<span class="en">"The length of a rectangle is 1 less than twice the width. The area is 36. Find the width."</span>',o:['4.5','4','6','9'],a:0,e:'<span class="m">w(2w &minus; 1) = 36</span> → <span class="m">2w&sup2; &minus; w &minus; 36 = 0</span> → <span class="m">(2w &minus; 9)(w + 4) = 0</span>'},
+
+{id:535,u:4,t:'vo',q:'<span class="en">the product of</span>',o:['el producto de — <b>multiplicar</b>'],a:0,e:'No confundir con <b>the sum of</b> (sumar). Es el error #1 de esta unidad.'},
+{id:536,u:4,t:'vo',q:'<span class="en">zero-product property</span>',o:['propiedad del producto cero'],a:0,e:'Si <span class="m">A &times; B = 0</span>, entonces <span class="m">A = 0</span> o <span class="m">B = 0</span>. Por eso todo va a un lado.'},
+{id:537,u:4,t:'vo',q:'<span class="en">dimensions</span>',o:['dimensiones — largo y ancho, <b>dos</b> números'],a:0,e:'Si solo das uno, pierdes la mitad de los puntos.'},
+{id:538,u:4,t:'vo',q:'<span class="en">difference of squares</span>',o:['diferencia de cuadrados — <span class="m">(a + b)(a &minus; b)</span>'],a:0,e:'Solo funciona con <b>resta</b>. <span class="m">a&sup2; + b&sup2;</span> no se factoriza así.'},
+{id:539,u:4,t:'vo',q:'<span class="en">greatest common factor (GCF)</span>',o:['máximo factor común — se saca <b>primero</b>'],a:0,e:'Incluye números y letras: en <span class="m">6x&sup2; + 9x</span> el GCF es <span class="m">3x</span>.'},
+{id:540,u:4,t:'vo',q:'<span class="en">factor completely</span>',o:['factoriza completamente'],a:0,e:'Significa: GCF primero, y después sigue factorizando lo que quede.'},
+
+/* UNIDAD VI — Radicales (u:5) */
+{id:601,u:5,t:'tr',q:'<span class="en">"rationalize the denominator"</span>',o:['Quitar la raíz de <b>abajo</b> de la fracción','Quitar la raíz de arriba','Convertir a decimal','Simplificar la fracción'],a:0,e:'Se multiplica arriba y abajo por la misma raíz.'},
+{id:602,u:5,t:'tr',q:'<span class="en">"extraneous solution"</span>',o:['Solución que sale del álgebra pero <b>es falsa</b>','La solución correcta','Una solución negativa','Una solución decimal'],a:0,e:'Por eso <b>siempre</b> se verifica en la ecuación original cuando elevaste al cuadrado.'},
+{id:603,u:5,t:'tr',q:'<span class="en">"x to the one-half power"</span><span class="gl">x^(1/2)</span>',o:['<span class="m">&radic;x</span>','<span class="m">x &divide; 2</span>','<span class="m">x&sup2;</span>','<span class="m">2x</span>'],a:0,e:'El denominador del exponente es el <b>índice</b> de la raíz.'},
+{id:604,u:5,t:'tr',q:'<span class="en">"x to the two-thirds power"</span><span class="gl">x^(2/3)</span>',o:['La raíz cúbica de <span class="m">x&sup2;</span>','La raíz cuadrada de <span class="m">x&sup3;</span>','<span class="m">2x &divide; 3</span>','<span class="m">x&sup2; &divide; 3</span>'],a:0,e:'Abajo = índice de la raíz (3). Arriba = la potencia (2).'},
+{id:605,u:5,t:'tr',q:'<span class="en">"the principal square root of 25"</span>',o:['<span class="m">5</span>','<span class="m">&minus;5</span>','<span class="m">5</span> y <span class="m">&minus;5</span>','<span class="m">12.5</span>'],a:0,e:'<b>Principal</b> = la raíz <b>positiva</b>. El símbolo <span class="m">&radic;</span> solo da la positiva.'},
+{id:606,u:5,t:'tr',q:'<span class="en">"simplify the radical"</span>',o:['Sacar de la raíz todo lo que se pueda','Convertir a decimal','Eliminar la raíz','Elevar al cuadrado'],a:0,e:'Busca factores que sean cuadrados perfectos adentro.'},
+{id:607,u:5,t:'tr',q:'<span class="en">"the radicand"</span>',o:['Lo que está <b>dentro</b> de la raíz','El índice de la raíz','El resultado','El signo'],a:0,e:'En <span class="m">&radic;(x + 5)</span>, el radicando es <span class="m">x + 5</span>.'},
+{id:608,u:5,t:'tr',q:'<span class="en">"check your solutions"</span><span class="gl">en un problema con raíz</span>',o:['Sustituir en la ecuación <b>original</b>','Volver a hacer el álgebra','Graficar','Usar calculadora'],a:0,e:'Original, no en una versión intermedia. Ahí es donde se detecta la solución falsa.'},
+{id:609,u:5,t:'tr',q:'<span class="en">"cube root of &minus;8"</span>',o:['<span class="m">&minus;2</span>','<span class="m">2</span>','No existe','<span class="m">&minus;4</span>'],a:0,e:'Las raíces de índice <b>impar</b> sí aceptan negativos. Las de índice par, no.'},
+{id:610,u:5,t:'tr',q:'<span class="en">"like radicals"</span>',o:['Radicales con el <b>mismo</b> radicando e índice','Radicales parecidos','Radicales positivos','Radicales simplificados'],a:0,e:'Solo los <b>like radicals</b> se pueden sumar: <span class="m">2&radic;3 + 5&radic;3 = 7&radic;3</span>'},
+
+{id:611,u:5,t:'id',q:'¿Cuándo es obligatorio verificar las respuestas?',o:['Cuando elevaste los dos lados al cuadrado','Siempre que haya una raíz escrita','Nunca','Solo si el resultado es negativo'],a:0,e:'Elevar al cuadrado puede <b>crear</b> soluciones que no existían.'},
+{id:612,u:5,t:'id',q:'Al resolver <span class="m">&radic;(x + 5) = x &minus; 1</span> salen <span class="m">x = 4</span> y <span class="m">x = &minus;1</span>. ¿Cuál sirve?',o:['Solo <span class="m">x = 4</span>','Solo <span class="m">x = &minus;1</span>','Las dos','Ninguna'],a:0,e:'<span class="m">x = &minus;1</span>: <span class="m">&radic;4 = 2</span> pero <span class="m">&minus;1 &minus; 1 = &minus;2</span>. No son iguales → es extraña.'},
+{id:613,u:5,t:'id',q:'¿Por qué <span class="m">&radic;(&minus;9)</span> no da un número real?',o:['Ningún número real al cuadrado da negativo','Porque el 9 es impar','Porque falta el índice','Sí da, es <span class="m">&minus;3</span>'],a:0,e:'<span class="m">(&minus;3)&sup2; = 9</span>, no <span class="m">&minus;9</span>. Las raíces de índice par necesitan radicando positivo.'},
+{id:614,u:5,t:'id',q:'<span class="en">"Solve"</span> y hay una raíz con x adentro. ¿Qué está probando el profesor?',o:['Si verificas y detectas la solución extraña','Si sabes simplificar','Si usas calculadora','Si conoces el índice'],a:0,e:'Deja espacio en la hoja para el chequeo. Ese paso vale puntos por sí solo.'},
+{id:615,u:5,t:'id',q:'¿Qué significa el <b>índice</b> de una raíz?',o:['Cuántas veces se multiplica para volver al radicando','El número de adentro','El resultado','El signo de la raíz'],a:0,e:'Índice 3 (<span class="m">&#8731;</span>) = qué número al <b>cubo</b> da el radicando.'},
+{id:616,u:5,t:'id',q:'<span class="m">2&radic;5 + 3&radic;2</span><span class="gl">¿se puede sumar?</span>',o:['No — los radicandos son distintos','Sí, da <span class="m">5&radic;7</span>','Sí, da <span class="m">5&radic;10</span>','Sí, da <span class="m">6&radic;10</span>'],a:0,e:'Solo se suman los <b>like radicals</b>, igual que no se suman manzanas con naranjas.'},
+
+{id:617,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;(x + 5) = x &minus; 1"</span>',o:['<span class="m">x = 4</span>','<span class="m">x = 4</span> o <span class="m">x = &minus;1</span>','<span class="m">x = &minus;1</span>','No tiene solución'],a:0,e:'Las dos salen del álgebra, pero <span class="m">x = &minus;1</span> falla al verificar.'},
+{id:618,u:5,t:'mcq',q:'<span class="en">"Simplify: &radic;50"</span>',o:['<span class="m">5&radic;2</span>','<span class="m">25&radic;2</span>','<span class="m">2&radic;5</span>','<span class="m">10&radic;5</span>'],a:0,e:'<span class="m">50 = 25 &times; 2</span>. El 25 sale como 5.'},
+{id:619,u:5,t:'mcq',q:'<span class="en">"Simplify: &radic;72"</span>',o:['<span class="m">6&radic;2</span>','<span class="m">8&radic;3</span>','<span class="m">3&radic;8</span>','<span class="m">2&radic;18</span>'],a:0,e:'<span class="m">72 = 36 &times; 2</span>. Busca siempre el cuadrado perfecto <b>más grande</b>.'},
+{id:620,u:5,t:'mcq',q:'<span class="en">"Rationalize: 3 / &radic;5"</span>',o:['<span class="m">3&radic;5 / 5</span>','<span class="m">&radic;15 / 5</span>','<span class="m">3 / 5</span>','<span class="m">&radic;5 / 3</span>'],a:0,e:'Multiplica arriba y abajo por <span class="m">&radic;5</span>. Abajo queda <span class="m">&radic;5 &times; &radic;5 = 5</span>.'},
+{id:621,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;x = 7"</span>',o:['<span class="m">x = 49</span>','<span class="m">x = 7</span>','<span class="m">x = 14</span>','<span class="m">x = 3.5</span>'],a:0,e:'Eleva al cuadrado los dos lados. Verifica: <span class="m">&radic;49 = 7</span> ✓'},
+{id:622,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;(2x + 3) = 5"</span>',o:['<span class="m">x = 11</span>','<span class="m">x = 14</span>','<span class="m">x = 1</span>','<span class="m">x = 4</span>'],a:0,e:'<span class="m">2x + 3 = 25</span> → <span class="m">2x = 22</span> → <span class="m">x = 11</span>'},
+{id:623,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;(3x &minus; 2) = 4"</span>',o:['<span class="m">x = 6</span>','<span class="m">x = 4.67</span>','<span class="m">x = 18</span>','<span class="m">x = 2</span>'],a:0,e:'<span class="m">3x &minus; 2 = 16</span> → <span class="m">3x = 18</span>'},
+{id:624,u:5,t:'mcq',q:'<span class="en">"Simplify: &radic;16 + &radic;9"</span>',o:['<span class="m">7</span>','<span class="m">&radic;25 = 5</span>','<span class="m">25</span>','<span class="m">12</span>'],a:0,e:'Se resuelve cada raíz por separado. <span class="m">&radic;16 + &radic;9</span> NO es <span class="m">&radic;25</span>.'},
+{id:625,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;(x &minus; 1) = x &minus; 3"</span>',o:['<span class="m">x = 5</span>','<span class="m">x = 2</span> o <span class="m">x = 5</span>','<span class="m">x = 2</span>','No tiene solución'],a:0,e:'<span class="m">x = 2</span>: <span class="m">&radic;1 = 1</span> pero <span class="m">2 &minus; 3 = &minus;1</span> ✗ extraña.'},
+{id:626,u:5,t:'mcq',q:'<span class="en">"Simplify: &#8731;27"</span>',o:['<span class="m">3</span>','<span class="m">9</span>','<span class="m">27</span>','<span class="m">&radic;3</span>'],a:0,e:'<span class="m">3&sup3; = 27</span>'},
+{id:627,u:5,t:'mcq',q:'<span class="en">"Simplify: &#8731;(&minus;8)"</span>',o:['<span class="m">&minus;2</span>','<span class="m">2</span>','No es real','<span class="m">&minus;4</span>'],a:0,e:'Índice impar sí acepta negativos: <span class="m">(&minus;2)&sup3; = &minus;8</span>'},
+{id:628,u:5,t:'mcq',q:'<span class="en">"Multiply: &radic;3 &times; &radic;12"</span>',o:['<span class="m">6</span>','<span class="m">&radic;15</span>','<span class="m">36</span>','<span class="m">3&radic;12</span>'],a:0,e:'<span class="m">&radic;3 &times; &radic;12 = &radic;36 = 6</span>'},
+{id:629,u:5,t:'mcq',q:'<span class="en">"Divide: &radic;50 &divide; &radic;2"</span>',o:['<span class="m">5</span>','<span class="m">25</span>','<span class="m">&radic;48</span>','<span class="m">&radic;52</span>'],a:0,e:'<span class="m">&radic;(50/2) = &radic;25 = 5</span>'},
+{id:630,u:5,t:'mcq',q:'<span class="en">"Simplify: 2&radic;3 + 5&radic;3"</span>',o:['<span class="m">7&radic;3</span>','<span class="m">7&radic;6</span>','<span class="m">10&radic;3</span>','<span class="m">7</span>'],a:0,e:'Mismo radicando → se suman los coeficientes, igual que <span class="m">2x + 5x</span>.'},
+{id:631,u:5,t:'mcq',q:'<span class="en">"Write &radic;x as a rational exponent."</span>',o:['<span class="m">x^(1/2)</span>','<span class="m">x^2</span>','<span class="m">x^(2/1)</span>','<span class="m">2x</span>'],a:0,e:'El índice va al <b>denominador</b> del exponente.'},
+{id:632,u:5,t:'mcq',q:'<span class="en">"Write x^(3/4) in radical form."</span>',o:['Raíz cuarta de <span class="m">x&sup3;</span>','Raíz cúbica de <span class="m">x&#8308;</span>','<span class="m">3&radic;x / 4</span>','<span class="m">x&sup3; &divide; 4</span>'],a:0,e:'Abajo (4) = índice. Arriba (3) = potencia.'},
+{id:633,u:5,t:'mcq',q:'<span class="en">"Simplify: &radic;(x&sup2;) for x &ge; 0"</span>',o:['<span class="m">x</span>','<span class="m">x&sup2;</span>','<span class="m">2x</span>','<span class="m">&plusmn;x</span>'],a:0,e:'Con la condición <span class="m">x &ge; 0</span> no hace falta el valor absoluto.'},
+{id:634,u:5,t:'mcq',q:'<span class="en">"Solve: &radic;(x + 7) = x + 1"</span>',o:['<span class="m">x = 2</span>','<span class="m">x = 2</span> o <span class="m">x = &minus;3</span>','<span class="m">x = &minus;3</span>','No tiene solución'],a:0,e:'<span class="m">x + 7 = x&sup2; + 2x + 1</span> → <span class="m">(x &minus; 2)(x + 3) = 0</span>. El <span class="m">&minus;3</span> falla al verificar.'},
+
+{id:635,u:5,t:'vo',q:'<span class="en">extraneous solution</span>',o:['solución extraña — sale del álgebra pero <b>es falsa</b>'],a:0,e:'Aparece al elevar al cuadrado. Se detecta solo verificando en la ecuación original.'},
+{id:636,u:5,t:'vo',q:'<span class="en">rationalize the denominator</span>',o:['racionalizar el denominador — quitar la raíz de abajo'],a:0,e:'Multiplica arriba y abajo por la misma raíz.'},
+{id:637,u:5,t:'vo',q:'<span class="en">radicand / index</span>',o:['radicando (lo de adentro) / índice (el numerito de la raíz)'],a:0,e:'Índice par → el radicando debe ser positivo. Índice impar → puede ser negativo.'},
+{id:638,u:5,t:'vo',q:'<span class="en">principal root</span>',o:['raíz principal — la <b>positiva</b>'],a:0,e:'El símbolo <span class="m">&radic;</span> por sí solo nunca da la negativa.'},
+{id:639,u:5,t:'vo',q:'<span class="en">rational exponent</span>',o:['exponente racional (fraccionario)'],a:0,e:'<span class="m">x^(m/n)</span> = raíz enésima de <span class="m">x</span> elevado a <span class="m">m</span>.'},
+{id:640,u:5,t:'vo',q:'<span class="en">like radicals</span>',o:['radicales semejantes — mismo radicando y mismo índice'],a:0,e:'Solo esos se pueden sumar o restar.'},
+/* UNIDAD VII — Cuadráticas (u:6) */
+{id:701,u:6,t:'tr',q:'<span class="en">"find the maximum height"</span>',o:['Piden la <b>altura</b> — sustituye el vértice en la función','Piden el tiempo','Piden la velocidad','Piden cuándo toca el suelo'],a:0,e:'<b>Height</b> = altura = el valor de <b>y</b> (o h). La respuesta va en pies.'},
+{id:702,u:6,t:'tr',q:'<span class="en">"how long until it reaches maximum height"</span>',o:['Piden el <b>tiempo</b> — es <span class="m">t = &minus;b &divide; 2a</span>','Piden la altura','Piden la distancia','Piden la velocidad'],a:0,e:'<b>How long</b> = cuánto tiempo. La respuesta va en segundos. Compara con la pregunta anterior.'},
+{id:703,u:6,t:'tr',q:'<span class="en">"when does it hit the ground?"</span>',o:['<span class="m">h = 0</span>','<span class="m">t = 0</span>','<span class="m">h = m&aacute;ximo</span>','<span class="m">t = &minus;b &divide; 2a</span>'],a:0,e:'<b>Hits the ground</b> = toca el suelo = altura cero.'},
+{id:704,u:6,t:'tr',q:'<span class="en">"the vertex"</span>',o:['<span class="m">x = &minus;b &divide; 2a</span>, luego sustituye','<span class="m">x = 0</span>','<span class="m">y = c</span>','La raíz cuadrada de a'],a:0,e:'El vértice da el máximo o el mínimo. Todo esta unidad sale de ahí.'},
+{id:705,u:6,t:'tr',q:'<span class="en">"maximize the area"</span>',o:['Encuentra el vértice de la función de área','Haz el área lo más grande posible sin fórmula','Suma los lados','Deriva'],a:0,e:'<b>Maximize</b> siempre apunta al vértice en este curso.'},
+{id:706,u:6,t:'tr',q:'<span class="en">"is thrown upward from 5 feet"</span>',o:['El <span class="m">5</span> es la altura inicial (la <b>c</b>)','El 5 es el tiempo','El 5 es la velocidad','El 5 es el máximo'],a:0,e:'La altura inicial siempre es el número solo, sin t.'},
+{id:707,u:6,t:'tr',q:'<span class="en">"the quadratic formula"</span>',o:['<span class="m">x = (&minus;b &plusmn; &radic;(b&sup2; &minus; 4ac)) &divide; 2a</span>','<span class="m">x = &minus;b &divide; 2a</span>','<span class="m">x = a + b + c</span>','<span class="m">x = &radic;(b &minus; 4ac)</span>'],a:0,e:'Sirve siempre, aunque no se pueda factorizar.'},
+{id:708,u:6,t:'tr',q:'<span class="en">"two real solutions"</span>',o:['El discriminante <span class="m">b&sup2; &minus; 4ac</span> es <b>positivo</b>','Es negativo','Es cero','No se puede saber'],a:0,e:'Positivo → dos soluciones. Cero → una. Negativo → ninguna real.'},
+{id:709,u:6,t:'tr',q:'<span class="en">"minimum cost"</span>',o:['El vértice, con la parábola abriendo hacia <b>arriba</b>','El vértice, abriendo hacia abajo','El intercepto','La raíz'],a:0,e:'<span class="m">a</span> positivo → abre arriba → hay <b>mínimo</b>.'},
+{id:710,u:6,t:'tr',q:'<span class="en">"the square root property"</span>',o:['Si <span class="m">x&sup2; = k</span>, entonces <span class="m">x = &plusmn;&radic;k</span>','Solo la raíz positiva','Elevar al cuadrado','Factorizar'],a:0,e:'El <span class="m">&plusmn;</span> es obligatorio. Olvidarlo cuesta la mitad de la respuesta.'},
+
+{id:711,u:6,t:'id',q:'<span class="en">"h(t) = &minus;16t&sup2; + 64t + 5"</span><span class="gl">¿La parábola abre hacia arriba o abajo?</span>',o:['Abajo, porque <span class="m">a = &minus;16</span> es negativo','Arriba','Depende del 64','Es una recta'],a:0,e:'Abre abajo → hay <b>máximo</b>. Es lo normal en problemas de proyectiles.'},
+{id:712,u:6,t:'id',q:'Mismo problema: te preguntan <span class="en">"what is the maximum height"</span>. ¿Qué unidad lleva?',o:['Pies','Segundos','Pies por segundo','No lleva unidad'],a:0,e:'<b>Height</b> → distancia. Si pidiera <b>how long</b>, serían segundos.'},
+{id:713,u:6,t:'id',q:'¿Cuántas respuestas suele tener <span class="en">"when does it hit the ground"</span>?',o:['Una — se descarta el tiempo negativo','Dos','Ninguna','Tres'],a:0,e:'El álgebra da dos, pero el tiempo negativo no existe.'},
+{id:714,u:6,t:'id',q:'<span class="en">"A rectangular pen uses 80 feet of fence."</span><span class="gl">¿Qué ecuación da el perímetro?</span>',o:['<span class="m">2L + 2w = 80</span>','<span class="m">Lw = 80</span>','<span class="m">L + w = 80</span>','<span class="m">L = 80w</span>'],a:0,e:'La cerca es el <b>perímetro</b>. El área es lo que vas a maximizar después.'},
+{id:715,u:6,t:'id',q:'Si el discriminante da <span class="m">&minus;16</span>, ¿qué significa?',o:['No hay soluciones reales','Hay dos soluciones','Hay una solución','Hay infinitas'],a:0,e:'No se puede sacar raíz cuadrada real de un negativo.'},
+{id:716,u:6,t:'id',q:'<span class="en">"Find the maximum revenue"</span><span class="gl">¿Qué sustituyes en la función?</span>',o:['El valor de x que da el vértice','Cero','El valor más grande de x','El coeficiente a'],a:0,e:'Primero <span class="m">x = &minus;b &divide; 2a</span> (el cuándo), luego sustituyes (el cuánto).'},
+
+{id:717,u:6,t:'mcq',q:'<span class="en">"h(t) = &minus;16t&sup2; + 64t + 5. Find the maximum height."</span>',o:['69 pies','2 pies','64 pies','5 pies'],a:0,e:'<span class="m">t = &minus;64 &divide; (&minus;32) = 2</span>, luego <span class="m">h(2) = &minus;64 + 128 + 5 = 69</span>'},
+{id:718,u:6,t:'mcq',q:'<span class="en">"Same function. How long until it reaches maximum height?"</span>',o:['2 segundos','69 segundos','4 segundos','1 segundo'],a:0,e:'<span class="m">t = &minus;b &divide; 2a = &minus;64 &divide; (2 &times; &minus;16) = 2</span>. Esta pide el <b>cuándo</b>.'},
+{id:719,u:6,t:'mcq',q:'<span class="en">"Find the vertex of y = x&sup2; &minus; 6x + 5."</span>',o:['<span class="m">(3, &minus;4)</span>','<span class="m">(&minus;3, 32)</span>','<span class="m">(3, 4)</span>','<span class="m">(6, 5)</span>'],a:0,e:'<span class="m">x = 6 &divide; 2 = 3</span>, luego <span class="m">y = 9 &minus; 18 + 5 = &minus;4</span>'},
+{id:720,u:6,t:'mcq',q:'<span class="en">"A rectangular pen uses 80 feet of fence. What dimensions maximize the area?"</span>',o:['20 por 20','30 por 10','25 por 15','40 por 0'],a:0,e:'<span class="m">A = w(40 &minus; w)</span> → <span class="m">w = 20</span>. El área máxima siempre da un <b>cuadrado</b> con perímetro fijo.'},
+{id:721,u:6,t:'mcq',q:'<span class="en">"Solve using the quadratic formula: x&sup2; &minus; 3x &minus; 4 = 0"</span>',o:['<span class="m">x = 4</span> o <span class="m">x = &minus;1</span>','<span class="m">x = &minus;4</span> o <span class="m">x = 1</span>','<span class="m">x = 3</span> o <span class="m">x = &minus;4</span>','<span class="m">x = 2</span>'],a:0,e:'<span class="m">&radic;(9 + 16) = 5</span> → <span class="m">(3 &plusmn; 5) &divide; 2</span>'},
+{id:722,u:6,t:'mcq',q:'<span class="en">"Solve: x&sup2; = 16"</span>',o:['<span class="m">x = 4</span> o <span class="m">x = &minus;4</span>','<span class="m">x = 4</span>','<span class="m">x = 8</span>','<span class="m">x = 256</span>'],a:0,e:'Square root property: el <span class="m">&plusmn;</span> es obligatorio.'},
+{id:723,u:6,t:'mcq',q:'<span class="en">"Solve: (x &minus; 3)&sup2; = 25"</span>',o:['<span class="m">x = 8</span> o <span class="m">x = &minus;2</span>','<span class="m">x = 8</span>','<span class="m">x = 28</span>','<span class="m">x = 5</span>'],a:0,e:'<span class="m">x &minus; 3 = &plusmn;5</span> → <span class="m">x = 8</span> o <span class="m">x = &minus;2</span>'},
+{id:724,u:6,t:'mcq',q:'<span class="en">"Solve: x&sup2; + 4x + 4 = 0"</span>',o:['<span class="m">x = &minus;2</span> (solución doble)','<span class="m">x = 2</span>','<span class="m">x = &minus;2</span> o <span class="m">x = 2</span>','No tiene solución'],a:0,e:'<span class="m">(x + 2)&sup2; = 0</span>. Trinomio cuadrado perfecto → una sola raíz.'},
+{id:725,u:6,t:'mcq',q:'<span class="en">"How many real solutions does x&sup2; + 2x + 5 = 0 have?"</span>',o:['Ninguna','Una','Dos','Infinitas'],a:0,e:'Discriminante: <span class="m">4 &minus; 20 = &minus;16</span>, negativo.'},
+{id:726,u:6,t:'mcq',q:'<span class="en">"R(x) = &minus;2x&sup2; + 80x. Find the maximum revenue."</span>',o:['$800','$20','$1,600','$40'],a:0,e:'<span class="m">x = &minus;80 &divide; (&minus;4) = 20</span> → <span class="m">R(20) = &minus;800 + 1600 = 800</span>'},
+{id:727,u:6,t:'mcq',q:'<span class="en">"h(t) = &minus;16t&sup2; + 32t. When does it hit the ground?"</span>',o:['2 segundos','1 segundo','16 segundos','32 segundos'],a:0,e:'<span class="m">&minus;16t(t &minus; 2) = 0</span> → <span class="m">t = 0</span> (el lanzamiento) o <span class="m">t = 2</span>.'},
+{id:728,u:6,t:'mcq',q:'<span class="en">"Same function. What is the maximum height?"</span>',o:['16 pies','32 pies','2 pies','1 pie'],a:0,e:'<span class="m">t = &minus;32 &divide; (&minus;32) = 1</span> → <span class="m">h(1) = &minus;16 + 32 = 16</span>'},
+{id:729,u:6,t:'mcq',q:'<span class="en">"h(t) = &minus;16t&sup2; + 48t + 64. When does it land?"</span>',o:['4 segundos','3 segundos','64 segundos','1.5 segundos'],a:0,e:'<span class="m">t&sup2; &minus; 3t &minus; 4 = 0</span> → <span class="m">(t &minus; 4)(t + 1) = 0</span>. Se descarta <span class="m">t = &minus;1</span>.'},
+{id:730,u:6,t:'mcq',q:'<span class="en">"Solve: 2x&sup2; &minus; 5x &minus; 3 = 0"</span>',o:['<span class="m">x = 3</span> o <span class="m">x = &minus;&frac12;</span>','<span class="m">x = &minus;3</span> o <span class="m">x = &frac12;</span>','<span class="m">x = 3</span>','<span class="m">x = 5</span> o <span class="m">x = &minus;1</span>'],a:0,e:'<span class="m">(2x + 1)(x &minus; 3) = 0</span>'},
+{id:731,u:6,t:'mcq',q:'<span class="en">"What is the vertex of y = (x &minus; 2)&sup2; + 3?"</span>',o:['<span class="m">(2, 3)</span>','<span class="m">(&minus;2, 3)</span>','<span class="m">(2, &minus;3)</span>','<span class="m">(3, 2)</span>'],a:0,e:'Forma de vértice: el signo dentro del paréntesis se <b>voltea</b>.'},
+{id:732,u:6,t:'mcq',q:'<span class="en">"A rectangle has perimeter 60. What is the maximum area?"</span>',o:['225','300','900','150'],a:0,e:'Lados de 15: <span class="m">15 &times; 15 = 225</span>. Con perímetro fijo, el cuadrado siempre gana.'},
+{id:733,u:6,t:'mcq',q:'<span class="en">"Solve: x&sup2; + 5x + 6 = 0"</span>',o:['<span class="m">x = &minus;2</span> o <span class="m">x = &minus;3</span>','<span class="m">x = 2</span> o <span class="m">x = 3</span>','<span class="m">x = &minus;6</span>','<span class="m">x = &minus;1</span> o <span class="m">x = &minus;6</span>'],a:0,e:'Dos números que multipliquen 6 y sumen 5.'},
+{id:734,u:6,t:'mcq',q:'<span class="en">"C(x) = x&sup2; &minus; 20x + 150. What production level minimizes cost?"</span>',o:['10 unidades','20 unidades','50 unidades','150 unidades'],a:0,e:'<span class="m">a</span> positivo → hay mínimo. <span class="m">x = 20 &divide; 2 = 10</span>'},
+
+{id:735,u:6,t:'vo',q:'<span class="en">maximum / minimum</span>',o:['máximo / mínimo — siempre el <b>vértice</b>'],a:0,e:'<span class="m">a</span> negativo → máximo. <span class="m">a</span> positivo → mínimo.'},
+{id:736,u:6,t:'vo',q:'<span class="en">how long</span> vs <span class="en">how high</span>',o:['cuánto tiempo (segundos) vs qué altura (pies)'],a:0,e:'Mismo problema, respuestas distintas. Es la confusión más cara del examen.'},
+{id:737,u:6,t:'vo',q:'<span class="en">hits the ground / lands</span>',o:['toca el suelo — pon <span class="m">h = 0</span>'],a:0,e:'Da dos tiempos; se descarta el negativo.'},
+{id:738,u:6,t:'vo',q:'<span class="en">vertex</span>',o:['vértice — <span class="m">x = &minus;b &divide; 2a</span>'],a:0,e:'Ese valor es el <b>cuándo</b>. Sustitúyelo para obtener el <b>cuánto</b>.'},
+{id:739,u:6,t:'vo',q:'<span class="en">discriminant</span>',o:['discriminante — <span class="m">b&sup2; &minus; 4ac</span>'],a:0,e:'Positivo = dos soluciones. Cero = una. Negativo = ninguna real.'},
+{id:740,u:6,t:'vo',q:'<span class="en">is thrown / launched upward</span>',o:['se lanza hacia arriba'],a:0,e:'Señal de problema de proyectil: la función será <span class="m">&minus;16t&sup2; + v&#8320;t + h&#8320;</span>.'},
+
+/* UNIDAD VIII — Exponenciales y logaritmos (u:7) */
+{id:801,u:7,t:'tr',q:'<span class="en">"compounded continuously"</span>',o:['<span class="m">A = Pe^(rt)</span>','<span class="m">A = P(1 + r)^t</span>','<span class="m">A = P(1 + r/n)^(nt)</span>','<span class="m">A = P + rt</span>'],a:0,e:'<b>Continuously</b> = continuamente → siempre usa <span class="m">e</span>.'},
+{id:802,u:7,t:'tr',q:'<span class="en">"compounded quarterly"</span>',o:['<span class="m">n = 4</span>','<span class="m">n = 1</span>','<span class="m">n = 12</span>','<span class="m">n = 3</span>'],a:0,e:'<b>Quarterly</b> = trimestral = 4 veces al año. <b>Monthly</b> = 12. <b>Annually</b> = 1.'},
+{id:803,u:7,t:'tr',q:'<span class="en">"doubles every 3 hours"</span>',o:['<span class="m">A = A&#8320; &middot; 2^(t/3)</span>','<span class="m">A = A&#8320; &middot; 3^(t/2)</span>','<span class="m">A = 2A&#8320;t</span>','<span class="m">A = A&#8320; + 2t</span>'],a:0,e:'La base es <b>2</b> porque se duplica. El 3 va en el denominador del exponente.'},
+{id:804,u:7,t:'tr',q:'<span class="en">"half-life of 10 years"</span>',o:['<span class="m">A = A&#8320; &middot; (&frac12;)^(t/10)</span>','<span class="m">A = A&#8320; &middot; 2^(t/10)</span>','<span class="m">A = A&#8320; &minus; 10t</span>','<span class="m">A = A&#8320; &divide; 10</span>'],a:0,e:'<b>Half-life</b> = vida media → base <span class="m">&frac12;</span>.'},
+{id:805,u:7,t:'tr',q:'<span class="en">"the initial amount"</span>',o:['El valor cuando <span class="m">t = 0</span> — es <span class="m">P</span> o <span class="m">A&#8320;</span>','El valor final','La tasa','El tiempo'],a:0,e:'<b>Initial</b> = inicial. Siempre es el número que multiplica, no el exponente.'},
+{id:806,u:7,t:'tr',q:'<span class="en">"grows at 3% per year"</span>',o:['<span class="m">(1.03)^t</span>','<span class="m">(0.03)^t</span>','<span class="m">(0.97)^t</span>','<span class="m">3^t</span>'],a:0,e:'Crecimiento: <span class="m">1 + r</span>. Si fuera decrecimiento de 3%, sería <span class="m">0.97</span>.'},
+{id:807,u:7,t:'tr',q:'<span class="en">"decreases by 5% each year"</span>',o:['<span class="m">(0.95)^t</span>','<span class="m">(1.05)^t</span>','<span class="m">(&minus;0.05)^t</span>','<span class="m">(5)^t</span>'],a:0,e:'<b>Decays / decreases</b> → <span class="m">1 &minus; r</span>.'},
+{id:808,u:7,t:'tr',q:'<span class="en">"how long until…"</span><span class="gl">en un problema exponencial</span>',o:['La incógnita está en el exponente → usa <span class="m">ln</span>','Sustituye el tiempo','Es una ecuación lineal','Usa la fórmula cuadrática'],a:0,e:'Esa es toda la razón por la que existen los logaritmos en este curso.'},
+{id:809,u:7,t:'tr',q:'<span class="en">"models the population"</span>',o:['Esta fórmula <b>describe</b> la situación','Es un modelo a escala','Hay que graficarla','Es una aproximación mala'],a:0,e:'<b>Models</b> = modela. Solo significa que la fórmula representa el problema.'},
+{id:810,u:7,t:'tr',q:'<span class="en">"interest earned"</span> vs <span class="en">"final balance"</span>',o:['El interés es <span class="m">A &minus; P</span>; el balance es <span class="m">A</span>','Son lo mismo','El interés es mayor','El balance es <span class="m">A &minus; P</span>'],a:0,e:'La trampa #1 de esta unidad. Lee bien cuál de los dos piden.'},
+
+{id:811,u:7,t:'id',q:'<span class="en">"How long will it take $2,000 to grow to $3,000?"</span><span class="gl">¿Dónde está la incógnita?</span>',o:['En el exponente → hace falta <span class="m">ln</span>','En la base','Es el capital','Es la tasa'],a:0,e:'Si la x está arriba, se baja con logaritmo.'},
+{id:812,u:7,t:'id',q:'<span class="en">"A population doubles every 3 hours."</span><span class="gl">¿Cuál es la base?</span>',o:['<span class="m">2</span>','<span class="m">3</span>','<span class="m">e</span>','<span class="m">&frac12;</span>'],a:0,e:'<b>Doubles</b> = se duplica = base 2. El 3 es el <b>periodo</b>, va en el exponente.'},
+{id:813,u:7,t:'id',q:'<span class="en">"$1,500 at 6% compounded annually for 4 years. How much interest was earned?"</span>',o:['Calcula <span class="m">A</span> y luego <b>resta</b> los $1,500','Da el valor de <span class="m">A</span> directamente','Multiplica 1500 por 0.06','Suma 6% cuatro veces'],a:0,e:'<b>Interest earned</b> nunca incluye el capital.'},
+{id:814,u:7,t:'id',q:'¿Cuándo usas <span class="m">e</span> en vez de <span class="m">(1 + r/n)</span>?',o:['Cuando dice <b>continuously</b>','Cuando dice <b>annually</b>','Siempre','Cuando hay logaritmos'],a:0,e:'Esa sola palabra decide la fórmula.'},
+{id:815,u:7,t:'id',q:'<span class="en">"half-life"</span><span class="gl">¿Qué le pasa a la cantidad?</span>',o:['Se reduce a la mitad en cada periodo','Se duplica','Baja a cero','Se reduce 50 unidades'],a:0,e:'Es decrecimiento exponencial, nunca llega a cero exacto.'},
+{id:816,u:7,t:'id',q:'<span class="en">"grows exponentially"</span> vs <span class="en">"grows linearly"</span>',o:['Exponencial multiplica; lineal suma la misma cantidad','Son lo mismo','Lineal es más rápido siempre','Exponencial siempre baja'],a:0,e:'Lineal: <span class="m">+ 50 cada año</span>. Exponencial: <span class="m">&times; 1.05 cada año</span>.'},
+
+{id:817,u:7,t:'mcq',q:'<span class="en">"A population of 500 bacteria doubles every 3 hours. How many after 12 hours?"</span>',o:['8,000','2,000','6,000','4,000'],a:0,e:'<span class="m">500 &middot; 2^(12/3) = 500 &middot; 16</span>'},
+{id:818,u:7,t:'mcq',q:'<span class="en">"How long for $2,000 to grow to $3,000 at 5% compounded continuously?"</span>',o:['8.11 años','10 años','6.93 años','15 años'],a:0,e:'<span class="m">1.5 = e^(0.05t)</span> → <span class="m">ln(1.5) = 0.05t</span> → <span class="m">t = 0.4055 &divide; 0.05</span>'},
+{id:819,u:7,t:'mcq',q:'<span class="en">"$1,500 at 6% compounded annually for 4 years. How much interest was earned?"</span>',o:['$393.72','$1,893.72','$360.00','$90.00'],a:0,e:'<span class="m">A = 1500(1.06)&#8308; = 1893.72</span>, luego resta el capital.'},
+{id:820,u:7,t:'mcq',q:'<span class="en">"$5,000 at 4% compounded annually for 6 years. Find the balance."</span>',o:['$6,326.60','$6,200.00','$1,326.60','$5,240.00'],a:0,e:'<span class="m">5000(1.04)&#8310; = 5000 &times; 1.26532</span>'},
+{id:821,u:7,t:'mcq',q:'<span class="en">"A substance has a half-life of 10 years. If you start with 80 g, how much is left after 30 years?"</span>',o:['10 g','20 g','40 g','8 g'],a:0,e:'Tres periodos: <span class="m">80 &rarr; 40 &rarr; 20 &rarr; 10</span>'},
+{id:822,u:7,t:'mcq',q:'<span class="en">"$1,000 at 6% compounded quarterly for 5 years. Find the balance."</span>',o:['$1,346.86','$1,338.23','$1,300.00','$1,060.00'],a:0,e:'<span class="m">1000(1 + 0.06/4)^(4&times;5) = 1000(1.015)&sup2;&#8304;</span>'},
+{id:823,u:7,t:'mcq',q:'<span class="en">"Simplify: ln(e&#8309;)"</span>',o:['5','e&#8309;','1','0'],a:0,e:'<span class="m">ln</span> y <span class="m">e</span> se cancelan. Esa es la razón de usar <span class="m">ln</span> con <span class="m">e</span>.'},
+{id:824,u:7,t:'mcq',q:'<span class="en">"Evaluate: log&#8322;(8)"</span>',o:['3','8','2','4'],a:0,e:'Pregunta: ¿2 elevado a qué da 8? <span class="m">2&sup3; = 8</span>'},
+{id:825,u:7,t:'mcq',q:'<span class="en">"Solve: 2^x = 32"</span>',o:['5','16','6','4'],a:0,e:'<span class="m">2&#8309; = 32</span>. Cuando las bases se pueden igualar, no hace falta logaritmo.'},
+{id:826,u:7,t:'mcq',q:'<span class="en">"Solve: 3^x = 81"</span>',o:['4','27','3','9'],a:0,e:'<span class="m">3&#8308; = 81</span>'},
+{id:827,u:7,t:'mcq',q:'<span class="en">"Evaluate: log(100)"</span><span class="gl">base 10</span>',o:['2','10','100','1'],a:0,e:'<span class="m">10&sup2; = 100</span>. Sin base escrita, siempre es base 10.'},
+{id:828,u:7,t:'mcq',q:'<span class="en">"Solve: log(x) = 3"</span>',o:['1,000','30','3','100'],a:0,e:'<span class="m">10&sup3; = 1000</span>'},
+{id:829,u:7,t:'mcq',q:'<span class="en">"A town of 1,200 grows 3% per year. What is the population after 10 years?"</span>',o:['1,613','1,560','1,236','3,600'],a:0,e:'<span class="m">1200(1.03)&sup1;&#8304; = 1200 &times; 1.3439</span>'},
+{id:830,u:7,t:'mcq',q:'<span class="en">"How long for $1,000 to double at 7% compounded continuously?"</span>',o:['9.90 años','14.3 años','7 años','20 años'],a:0,e:'<span class="m">2 = e^(0.07t)</span> → <span class="m">t = ln(2) &divide; 0.07</span>'},
+{id:831,u:7,t:'mcq',q:'<span class="en">"Evaluate: e&#8304;"</span>',o:['1','0','e','Indefinido'],a:0,e:'Cualquier número (menos cero) elevado a cero da 1.'},
+{id:832,u:7,t:'mcq',q:'<span class="en">"Carbon-14 has a half-life of 5,730 years. What fraction remains after 11,460 years?"</span>',o:['25%','50%','12.5%','0%'],a:0,e:'Dos vidas medias: <span class="m">100% &rarr; 50% &rarr; 25%</span>'},
+{id:833,u:7,t:'mcq',q:'<span class="en">"A car worth $30,000 loses 15% of its value each year. What is it worth after 3 years?"</span>',o:['$18,424','$16,500','$13,500','$21,675'],a:0,e:'<span class="m">30000(0.85)&sup3; = 30000 &times; 0.614125</span>'},
+{id:834,u:7,t:'mcq',q:'<span class="en">"Which formula is used for compounded continuously?"</span>',o:['<span class="m">A = Pe^(rt)</span>','<span class="m">A = P(1 + r/n)^(nt)</span>','<span class="m">A = P(1 + rt)</span>','<span class="m">A = P &middot; 2^(t/p)</span>'],a:0,e:'Una sola palabra en inglés decide cuál de las tres fórmulas usar.'},
+
+{id:835,u:7,t:'vo',q:'<span class="en">compounded continuously</span>',o:['capitalizado continuamente — usa <span class="m">A = Pe^(rt)</span>'],a:0,e:'Si dice <b>annually, quarterly, monthly</b>, usa la otra fórmula con <span class="m">n</span>.'},
+{id:836,u:7,t:'vo',q:'<span class="en">half-life</span>',o:['vida media — el tiempo en que queda la mitad'],a:0,e:'Base <span class="m">&frac12;</span>. El periodo va en el denominador del exponente.'},
+{id:837,u:7,t:'vo',q:'<span class="en">doubling time</span>',o:['tiempo de duplicación — base <span class="m">2</span>'],a:0,e:'<span class="m">A = A&#8320; &middot; 2^(t/p)</span> donde <span class="m">p</span> es cada cuánto se duplica.'},
+{id:838,u:7,t:'vo',q:'<span class="en">decays / decreases by</span>',o:['decae / disminuye en — usa <span class="m">1 &minus; r</span>'],a:0,e:'Baja 5% al año → <span class="m">(0.95)^t</span>, no <span class="m">(&minus;0.05)^t</span>.'},
+{id:839,u:7,t:'vo',q:'<span class="en">initial amount</span>',o:['cantidad inicial — <span class="m">P</span> o <span class="m">A&#8320;</span>'],a:0,e:'Es el valor cuando <span class="m">t = 0</span>: el número que multiplica.'},
+{id:840,u:7,t:'vo',q:'<span class="en">quarterly / monthly / annually</span>',o:['trimestral (n=4) / mensual (n=12) / anual (n=1)'],a:0,e:'Estas palabras te dan la <span class="m">n</span> de la fórmula.'}
+];
+
+/* ============ STATE ============ */
+let S={code:"",name:"",mode:"",unit:null,queue:[],i:0,ok:0,ansd:false,sessMissed:[]};
+let P={done:0,ok:0,missed:[],unit:{}};
+
+const $=id=>document.getElementById(id);
+const show=s=>{document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));$('s-'+s).classList.add('on');
+  $('hback').style.display=(s==='gate'||s==='home')?'none':'block';window.scrollTo(0,0)};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+const KEY=()=>'lgmath_v1_'+S.code;
+function load(){try{const r=localStorage.getItem(KEY());if(r)P=Object.assign(P,JSON.parse(r))}catch(e){}}
+function save(){try{localStorage.setItem(KEY(),JSON.stringify(P))}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ============ GATE ============ */
+$('go').onclick=()=>{
+  const c=$('code').value.trim().toUpperCase();
+  if(!CFG.CODES[c]){$('gerr').style.display='block';return}
+  S.code=c;S.name=CFG.CODES[c];load();
+  try{localStorage.setItem('lgmath_last',c)}catch(e){}
+  home();
+};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+try{const l=localStorage.getItem('lgmath_last');if(l&&CFG.CODES[l])$('code').value=l}catch(e){}
+
+/* ============ HOME ============ */
+function home(){
+  $('greet').textContent='Hola, '+S.name;
+  $('st-done').textContent=P.done;
+  const pc=P.done?Math.round(P.ok/P.done*100):0;
+  $('st-pc').textContent=pc+'%';
+  $('st-bar').style.width=pc+'%';
+  $('nmissed').textContent=P.missed.length;
+  $('st-note').textContent=P.done?('Has practicado '+P.done+' preguntas. Banco total: '+Q.length+'.')
+    :('Banco de '+Q.length+' preguntas. Empieza por Traductor.');
+  let h='';
+  for(let u=0;u<8;u++){
+    const d=P.unit[u]||{d:0,o:0};
+    const p=d.d?Math.round(d.o/d.d*100):0;
+    const tot=Q.filter(q=>q.u===u).length;
+    h+='<div class="urow"><div class="nm"><b>'+UROMAN[u]+'. '+UNITS[u]+'</b>'+
+       '<span>'+d.d+' de '+tot+' practicadas</span>'+
+       '<div class="bar"><i style="width:'+p+'%"></i></div></div>'+
+       '<div class="pc">'+(d.d?p+'%':'—')+'</div></div>';
+  }
+  $('ulist').innerHTML=h;
+  $('syncnote').textContent=CFG.SCRIPT_URL?('Último envío: '+(P.lastSync||'todavía ninguno')+'.'):'Sync pendiente de configurar — por ahora el progreso se guarda en este dispositivo.';
+  show('home');
+}
+$('hback').onclick=home;
+$('r-home').onclick=home;
+
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>pickUnit(b.dataset.mode));
+$('m-exam').onclick=()=>start(shuffle(Q.filter(q=>q.t!=='vo').slice()).slice(0,30),'Examen de práctica');
+$('m-missed').onclick=()=>{
+  if(!P.missed.length){toast('No tienes preguntas falladas. ¡Bien!');return}
+  const set=Q.filter(q=>P.missed.includes(q.id));
+  start(shuffle(set.slice()),'Repaso de errores');
+};
+$('reset').onclick=()=>{if(confirm('¿Borrar todo tu progreso?')){P={done:0,ok:0,missed:[],unit:{}};save();home();toast('Progreso borrado')}};
+$('sync').onclick=()=>pushSync(true);
+
+/* ============ UNIT PICKER ============ */
+function pickUnit(mode){
+  S.mode=mode;
+  const pool=Q.filter(q=>q.t===mode);
+  const names={tr:'Traductor',id:'Datos y pregunta',mcq:'Práctica por unidad',vo:'Flashcards'};
+  let h='<p class="note">Elige una unidad o practica todas.</p><div class="units">';
+  h+='<button class="uchip on" data-u="all">Todas ('+pool.length+')</button>';
+  for(let u=0;u<8;u++){
+    const n=pool.filter(q=>q.u===u).length;
+    if(n)h+='<button class="uchip" data-u="'+u+'">'+UROMAN[u]+' ('+n+')</button>';
+  }
+  h+='</div>';
+  const w=document.createElement('div');
+  w.className='card';w.innerHTML='<h2>'+names[mode]+'</h2><div class="bd">'+h+'</div>';
+  const host=$('s-home');
+  const old=document.getElementById('picker');if(old)old.remove();
+  w.id='picker';host.insertBefore(w,host.firstChild);
+  w.querySelectorAll('.uchip').forEach(c=>c.onclick=()=>{
+    const u=c.dataset.u;
+    let set=u==='all'?pool:pool.filter(q=>q.u==+u);
+    set=shuffle(set.slice());
+    w.remove();
+    if(mode==='vo')cards(set);
+    else start(set.slice(0,u==='all'?30:40),names[mode]+(u==='all'?'':' · Unidad '+UROMAN[+u]));
+  });
+  window.scrollTo(0,0);
+}
+
+/* ============ QUIZ ============ */
+function start(set,title){
+  if(!set.length){toast('No hay preguntas en ese grupo');return}
+  S.queue=set;S.i=0;S.ok=0;S.sessMissed=[];S.topic=title;
+  $('htitle').innerHTML=title+'<span class="sub">'+set.length+' preguntas</span>';
+  show('quiz');render();
+}
+function render(){
+  const q=S.queue[S.i];S.ansd=false;
+  $('q-pos').textContent=(S.i+1)+' / '+S.queue.length;
+  $('q-sc').textContent=S.ok+' correctas';
+  $('q-bar').style.width=(S.i/S.queue.length*100)+'%';
+  $('q-txt').innerHTML='<span class="tagr">'+UROMAN[q.u]+'</span> '+q.q;
+  const order=shuffle(q.o.map((t,k)=>({t,k})));
+  $('q-opts').innerHTML='';
+  order.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt';b.innerHTML=o.t;b.dataset.k=o.k;
+    b.onclick=()=>answer(o.k,b);
+    $('q-opts').appendChild(b);
+  });
+  $('q-fb').innerHTML='';$('q-next').style.display='none';
+}
+function answer(k,el){
+  if(S.ansd)return;S.ansd=true;
+  const q=S.queue[S.i],good=k===q.a;
+  document.querySelectorAll('#q-opts .opt').forEach(b=>{
+    b.onclick=null;
+    if(+b.dataset.k===q.a)b.classList.add('ok');
+    else b.classList.add('dim');
+  });
+  if(!good)el.classList.remove('dim'),el.classList.add('no');
+  P.done++;if(good){P.ok++;S.ok++}
+  if(!P.unit[q.u])P.unit[q.u]={d:0,o:0};
+  P.unit[q.u].d++;if(good)P.unit[q.u].o++;
+  if(good){P.missed=P.missed.filter(x=>x!==q.id)}
+  else{if(!P.missed.includes(q.id))P.missed.push(q.id);S.sessMissed.push(q.id)}
+  save();
+  $('q-fb').innerHTML='<div class="fb '+(good?'ok':'no')+'"><span class="hd">'+
+    (good?'¡Correcto!':'No es esa.')+'</span>'+q.e+'</div>';
+  $('q-sc').textContent=S.ok+' correctas';
+  $('q-next').style.display='block';
+  $('q-next').textContent=(S.i===S.queue.length-1)?'Ver resultado':'Siguiente';
+}
+$('q-next').onclick=()=>{
+  if(S.i===S.queue.length-1)return results();
+  S.i++;render();
+};
+
+/* ============ RESULTS ============ */
+function results(){
+  const n=S.ok,t=S.queue.length,pc=Math.round(n/t*100);
+  $('r-pc').textContent=pc+'%';$('r-n').textContent=n;$('r-tot').textContent=t;
+  let msg;
+  if(pc>=90)msg='Excelente. Ya dominas este grupo — pasa a otra unidad.';
+  else if(pc>=70)msg='Vas bien. Repasa las que fallaste y vuelve a intentar.';
+  else if(pc>=50)msg='Vas a medias. Repite este mismo grupo antes de seguir.';
+  else msg='Repasa la guía impresa de esta unidad y vuelve. No sigas de largo.';
+  $('r-msg').textContent=msg;
+  const miss=S.queue.filter(q=>S.sessMissed.includes(q.id));
+  if(miss.length){
+    $('r-revcard').style.display='block';
+    $('r-rev').innerHTML=miss.map(q=>'<div style="padding:7px 0;border-bottom:1px solid var(--line)">'+
+      '<div style="font-size:13.5px">'+q.q+'</div>'+
+      '<div style="font-size:12.5px;margin-top:4px;color:var(--grn);font-weight:700">'+q.o[q.a]+'</div></div>').join('');
+    $('r-again').style.display='block';
+  }else{$('r-revcard').style.display='none';$('r-again').style.display='none'}
+  $('htitle').innerHTML='Math Decoder<span class="sub">Problemas verbales · MATH IU Indy</span>';
+  postRow(S.topic||'Sesión',n,t,false);
+  show('res');
+}
+$('r-again').onclick=()=>{
+  const set=S.queue.filter(q=>S.sessMissed.includes(q.id));
+  start(shuffle(set.slice()),'Repaso de errores');
+};
+
+/* ============ FLASHCARDS ============ */
+let C={set:[],i:0,flip:false};
+function cards(set){
+  C.set=set;C.i=0;C.flip=false;
+  $('htitle').innerHTML='Flashcards<span class="sub">'+set.length+' tarjetas</span>';
+  show('cards');drawCard();
+}
+function drawCard(){
+  const c=C.set[C.i];
+  $('c-pos').textContent=(C.i+1)+' / '+C.set.length;
+  $('c-unit').textContent='Unidad '+UROMAN[c.u];
+  $('c-front').innerHTML=c.q;
+  $('c-back').innerHTML=c.o[c.a]+(c.e?'<br><br>'+c.e:'');
+  $('c-back').style.display=C.flip?'block':'none';
+  $('c-hint').textContent=C.flip?'toca para ocultar':'toca para ver';
+}
+$('flip').onclick=()=>{C.flip=!C.flip;drawCard()};
+$('c-next').onclick=()=>{if(C.i<C.set.length-1){C.i++;C.flip=false;drawCard()}else{toast('Fin de las tarjetas');home()}};
+$('c-prev').onclick=()=>{if(C.i>0){C.i--;C.flip=false;drawCard()}};
+
+/* ============ SYNC ============ */
+function postRow(topic,correct,total,loud){
+  if(!CFG.SCRIPT_URL){if(loud)toast('Sync no configurado');return}
+  fetch(CFG.SCRIPT_URL,{method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'write',tool:CFG.TOOL+' ['+S.code+']',topic:topic,
+      correct:correct,total:total,version:CFG.VERSION,ts:new Date().toISOString()})})
+   .then(()=>{P.lastSync=new Date().toLocaleString('es');save();if(loud)toast('Progreso guardado')})
+   .catch(()=>{if(loud)toast('No se pudo guardar — queda en este dispositivo')});
+}
+function pushSync(loud){ postRow('Resumen',P.ok,P.done,loud); }
+</script>
+</body>
+</html>
