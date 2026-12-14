@@ -104,8 +104,6 @@ input:focus{outline:0;border-color:var(--clay);background:#fff}
 .tia{width:92px;height:auto;display:block}
 .tia-n{font-family:var(--mano);font-size:17px;color:var(--clay-dk);padding-bottom:16px}
 .vale{width:100%;max-width:330px;height:auto;border-radius:12px;box-shadow:0 2px 10px rgba(195,48,119,.16);margin:2px 0 6px}
-#n-by{font-family:var(--mano);font-size:19px;color:var(--clay-dk);margin:14px 0 0;letter-spacing:.2px}
-#n-by.hide{display:none}
 .gal{display:flex;flex-wrap:wrap;gap:7px}
 .galitem{width:34px;height:34px;border-radius:9px;background:var(--clay-lt);border:1px solid #F3C9DF;
   display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
@@ -294,6 +292,7 @@ footer{text-align:center;font-size:11px;color:#BCA6B0;padding:20px 0 0;letter-sp
     </div>
     <div id="picker-slot"></div>
     <button class="btn sun" id="m-exam">Práctica — 30 preguntas mezcladas</button>
+    <button class="btn sec" id="m-preview" style="display:none">Ver las tarjetas sorpresa</button>
     <button class="btn sec" id="m-missed">Repasar el conocimiento (<span id="nmissed">0</span>)</button>
   </div></div>
 
@@ -362,7 +361,6 @@ footer{text-align:center;font-size:11px;color:#BCA6B0;padding:20px 0 0;letter-sp
     <div id="n-art"></div>
     <div id="n-txt"></div>
     <div id="n-tia"></div>
-    <div id="n-by">&mdash; Tía Lilian</div>
     <button class="btn" id="n-go">Seguir practicando</button>
   </div></div>
 </div>
@@ -803,6 +801,7 @@ $('go').onclick=()=>{
   const c=$('code').value.trim().toUpperCase();
   if(!CFG.CODES[c]){$('gerr').style.display='block';return}
   S.code=c;S.name=CFG.CODES[c];load();
+  $('m-preview').style.display=(c==='LIL')?'block':'none';
   try{localStorage.setItem('lgmath_last',c)}catch(e){}
   home();
 };
@@ -1039,25 +1038,25 @@ function verSorpresa(i,despues){
   P.seen.push(i);save();
   const sp=SORPRESAS[i];
   pintaSorpresa(sp);
-  $('n-by').className='hide';
   S.trasNota=despues;
   show('note');
 }
 $('n-go').onclick=()=>{ if(S.trasNota)S.trasNota(); };
-function galeria(){
+$('m-preview').onclick=()=>{ galeria(true); $('gal').scrollIntoView({behavior:'smooth',block:'center'}); };
+function galeria(todo){
+  S.todo=!!todo;
   if(!P.seen)P.seen=[];
   let h='';
   for(let i=0;i<SORPRESAS.length;i++){
-    const v=P.seen.includes(i);
+    const v=S.todo||P.seen.includes(i);
     h+=v?('<div class="galitem" data-i="'+i+'">'+(SORPRESAS[i].k==='nota'?'&#9825;':'&#9733;')+'</div>')
        :'<div class="galitem lock">&middot;</div>';
   }
   $('gal').innerHTML=h;
-  $('galn').textContent=P.seen.length+' de '+SORPRESAS.length;
+  $('galn').textContent=(S.todo?SORPRESAS.length:P.seen.length)+' de '+SORPRESAS.length;
   $('gal').querySelectorAll('.galitem[data-i]').forEach(e=>e.onclick=()=>{
     const i=+e.dataset.i;const sp=SORPRESAS[i];
     pintaSorpresa(sp);
-    $('n-by').className='hide';
     S.trasNota=home;show('note');
   });
 }
